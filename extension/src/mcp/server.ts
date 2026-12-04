@@ -75,7 +75,7 @@ function handleMcpToolError(
 }
 
 export const mcpServerId = "nab-al-tools-mcp-server";
-export const mcpServerVersion = "1.49.612011905";
+export const mcpServerVersion = "1.51.612041110";
 export const mcpServerTitle = "NAB AL Tools MCP Server";
 
 /**
