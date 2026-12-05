@@ -37,7 +37,8 @@
   "files": [
     "server.js",
     "README.md",
-    "glossary.tsv"
+    "glossary.tsv",
+    "ThirdPartyNotices.txt"
   ],
   "scripts": {
     "start": "node server.js"

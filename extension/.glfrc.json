@@ -1,0 +1,5 @@
+{
+  "inputs": ["./package.json"],
+  "output": "./ThirdPartyNotices.txt",
+  "lineEnding": "lf"
+}

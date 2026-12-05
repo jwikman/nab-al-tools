@@ -30,6 +30,7 @@
     ".vscode-test",
     "**/.tmp/**/*",
     "mcp-resources",
-    "src/mcp/**/*"
+    "src/mcp/**/*",
+    ".glfrc.json"
   ]
 }

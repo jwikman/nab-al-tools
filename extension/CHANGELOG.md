@@ -7,6 +7,11 @@ Check [Keep a Changelog](http://keepachangelog.com/) for recommendations on how 
 
 -->
 
+## [1.51] - Pre-release
+
+- Fixes:
+  - Fixed `ThirdPartyNotices.txt` not being included in the published VSIX or the standalone `@nabsolutions/nab-al-tools-mcp` npm package, even though it was generated during packaging.
+
 ## [1.50]
 
 - Changed:

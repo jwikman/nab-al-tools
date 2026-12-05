@@ -23,6 +23,9 @@ if (Test-Path $ServerJsPath) {
 $glossaryPath = Join-Path $ExtensionPath ".\src\mcp\glossary.tsv" -Resolve
 Copy-Item -Path $glossaryPath -Destination (Join-Path $mcpResourcePath "glossary.tsv") -Force
 
+$thirdPartyNoticesPath = Join-Path $ExtensionPath ".\ThirdPartyNotices.txt" -Resolve
+Copy-Item -Path $thirdPartyNoticesPath -Destination (Join-Path $mcpResourcePath "ThirdPartyNotices.txt") -Force
+
 # Add shebang to make server.js executable
 $ServerJsContent = Get-Content -Path $McpPath -Raw
 $ServerJsWithShebang = "#!/usr/bin/env node`n" + $ServerJsContent
@@ -50,7 +53,8 @@ if (!$SkipPublish.IsPresent) {
   if ($ReleaseType -eq 'pre-release') {
     Write-Host "Publishing as pre-release (tag: next)"
     npm publish --access public --tag next
-  } else {
+  }
+  else {
     Write-Host "Publishing as release (tag: latest)"
     npm publish --access public --tag latest
   }
