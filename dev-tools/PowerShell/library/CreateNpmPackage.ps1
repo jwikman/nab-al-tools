@@ -26,6 +26,9 @@ Copy-Item -Path $glossaryPath -Destination (Join-Path $mcpResourcePath "glossary
 $thirdPartyNoticesPath = Join-Path $ExtensionPath ".\ThirdPartyNotices.txt" -Resolve
 Copy-Item -Path $thirdPartyNoticesPath -Destination (Join-Path $mcpResourcePath "ThirdPartyNotices.txt") -Force
 
+$licensePath = Join-Path $ExtensionPath ".\LICENSE.MD" -Resolve
+Copy-Item -Path $licensePath -Destination (Join-Path $mcpResourcePath "LICENSE.MD") -Force
+
 # Add shebang to make server.js executable
 $ServerJsContent = Get-Content -Path $McpPath -Raw
 $ServerJsWithShebang = "#!/usr/bin/env node`n" + $ServerJsContent

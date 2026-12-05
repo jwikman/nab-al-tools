@@ -38,7 +38,8 @@
     "server.js",
     "README.md",
     "glossary.tsv",
-    "ThirdPartyNotices.txt"
+    "ThirdPartyNotices.txt",
+    "LICENSE.MD"
   ],
   "scripts": {
     "start": "node server.js"
