@@ -57,3 +57,26 @@ export function localBaseAppTranslationFiles(): Map<string, string> {
     });
   return files;
 }
+
+/**
+ * @description resolves the filename to use for a Base Application translation language code.
+ * Some languages (e.g. "es-es") are not registered as "<languageCode>.json", but under a
+ * suffixed name (e.g. "es-es_tradnl.json"). If no exact "<languageCode>.json" match exists,
+ * this falls back to the first registered/downloaded file whose name starts with
+ * "<languageCode>_".
+ * @returnType {string | undefined}
+ */
+export function resolveBaseAppTranslationFilename(
+  languageCode: string,
+  availableFilenames: Iterable<string>
+): string | undefined {
+  const filenames = [...availableFilenames];
+  const exactFilename = `${languageCode}.json`;
+  if (filenames.includes(exactFilename)) {
+    return exactFilename;
+  }
+  const suffixedFilenamePrefix = `${languageCode}_`;
+  return filenames.find((filename) =>
+    filename.startsWith(suffixedFilenamePrefix)
+  );
+}

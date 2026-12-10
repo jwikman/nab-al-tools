@@ -11,6 +11,7 @@ Check [Keep a Changelog](http://keepachangelog.com/) for recommendations on how 
 
 - Fixes:
   - Fixed `ThirdPartyNotices.txt` not being included in the published VSIX or the standalone `@nabsolutions/nab-al-tools-mcp` npm package, even though it was generated during packaging.
+  - Fixed an issue where "NAB: Match Translations From Base Application" (and the `NAB.MatchBaseAppTranslation` setting) silently found no matches for `es-ES` target language files. The Base Application translation file for Spanish (Spain) is registered as `es-es_tradnl.json` rather than `es-es.json`, so the language-code-to-filename lookup now falls back to a registered/downloaded file whose name starts with `<languageCode>_` when no exact `<languageCode>.json` file exists. Fixes [issue 668](https://github.com/jwikman/nab-al-tools/issues/668). Thanks to [@rickblommetjes](https://github.com/rickblommetjes) for reporting this and suggesting the fix.
 
 ## [1.50]
 

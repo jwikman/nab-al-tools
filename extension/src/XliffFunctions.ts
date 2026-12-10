@@ -13,6 +13,7 @@ import {
 import {
   baseAppTranslationFiles,
   localBaseAppTranslationFiles,
+  resolveBaseAppTranslationFilename,
 } from "./externalresources/BaseAppTranslationFiles";
 import { readFileSync } from "graceful-fs";
 import {
@@ -930,21 +931,32 @@ export async function getBaseAppTranslationMap(
   targetLanguage: string
 ): Promise<Map<string, string[]> | undefined> {
   const persistantMsg = `If this persists, try disabling the setting "NAB: Match Base App Translation" and log an issue at https://github.com/jwikman/nab-al-tools/issues`;
-  const targetFilename = targetLanguage.toLocaleLowerCase().concat(".json");
+  const langCode = targetLanguage.toLocaleLowerCase();
   let localTransFiles = localBaseAppTranslationFiles();
-  if (!localTransFiles.has(targetFilename)) {
-    const downloadResult = await baseAppTranslationFiles.getBlobs([
-      targetFilename,
-    ]);
+  let targetFilename = resolveBaseAppTranslationFilename(
+    langCode,
+    localTransFiles.keys()
+  );
+  if (targetFilename === undefined) {
+    // No local file matching the language code (neither "<langCode>.json" nor a
+    // "<langCode>_*.json" variant, e.g. "es-es_tradnl.json" for "es-es"). Download it.
+    const downloadResult = await baseAppTranslationFiles.getBlobs([langCode]);
     if (downloadResult.failed.length > 0) {
       throw new Error(
         `Failed to download translation map for ${targetLanguage}. ${persistantMsg}.`
       );
     }
     localTransFiles = localBaseAppTranslationFiles();
+    targetFilename = resolveBaseAppTranslationFilename(
+      langCode,
+      localTransFiles.keys()
+    );
   }
 
-  const baseAppJsonPath = localTransFiles.get(targetFilename);
+  const baseAppJsonPath =
+    targetFilename !== undefined
+      ? localTransFiles.get(targetFilename)
+      : undefined;
   let parsedBaseApp = {};
   if (baseAppJsonPath !== undefined) {
     let fileErrorMsg = "";
