@@ -1,25 +1,6 @@
 ---
 description: "NAB AL Tools VS Code Extension Development Agent - Specialized for TypeScript extension development, AL language tooling, and VS Code ecosystem best practices."
-tools:
-  [
-    vscode/memory,
-    vscode/askQuestions,
-    execute/getTerminalOutput,
-    execute/runTask,
-    execute/runInTerminal,
-    read,
-    agent,
-    edit,
-    search,
-    web,
-    github/issue_read,
-    github/pull_request_read,
-    GitHub.vscode-pull-request-github/issue_fetch,
-    GitHub.vscode-pull-request-github/doSearch,
-    GitHub.vscode-pull-request-github/activePullRequest,
-    GitHub.vscode-pull-request-github/openPullRequest,
-    todo,
-  ]
+tools: ["*"]
 ---
 
 # NAB AL Tools Development Agent
