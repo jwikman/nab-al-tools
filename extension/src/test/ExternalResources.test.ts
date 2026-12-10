@@ -40,9 +40,9 @@ suite("External Resources Tests", function () {
     );
     assert.deepStrictEqual(
       writeStream.bytesWritten,
-      8207524,
+      9033073,
       "unexpected byte number of bytes written"
-    ); // This needs to be updated in the future
+    ); // This needs to be updated in the future (last updated for BC v29, build 29.1.57326.57497)
   });
 
   test("ExternalResource.url()", function () {

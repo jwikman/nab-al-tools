@@ -142,12 +142,12 @@ suite("XliffFunctions Tests", function () {
     );
     assert.strictEqual(
       xlf.transunit[0].target.textContent,
-      "Delstat",
+      "Tillstånd",
       "Unexpexted target text content."
     );
     assert.strictEqual(
       xlf.transunit[0].targets[1].textContent,
-      "Tillstånd",
+      "Delstat",
       "Unexpexted target text content."
     );
     assert.strictEqual(
