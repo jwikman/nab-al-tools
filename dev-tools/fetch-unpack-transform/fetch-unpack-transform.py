@@ -12,7 +12,7 @@ from sys import argv
 from datetime import datetime
 
 # Update when needed
-APP_VERSION = "25.4.29661.29727"
+APP_VERSION = "29.1.57326.57497"
 ARTIFACTS_URL = f"https://bcartifacts-exdbf9fwegejdqak.b02.azurefd.net/onprem/{APP_VERSION}/se"
 KNOWN_LANGUAGES = [
     "cs-cz",
