@@ -176,6 +176,23 @@ Synchronizes XLF translation files with the latest generated XLF from AL compila
 }
 ```
 
+Returns a JSON object summarizing the refresh:
+
+```typescript
+{
+  "fileName": "MyApp.sv-SE.xlf",
+  "insertedTranslations": 2,
+  "removedTranslations": 0,
+  "updatedSources": 0,
+  "updatedNotes": 1,
+  "removedNotes": 0,
+  "updatedMaxWidths": 0,
+  "addedSuggestions": 1,
+  "untranslatedCount": 2,
+  "needsReviewCount": 0
+}
+```
+
 #### `saveTranslatedTexts`
 
 Saves translated texts to an XLF file with batch support.

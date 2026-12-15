@@ -1,4 +1,5 @@
 import * as fs from "graceful-fs";
+import * as path from "path";
 import {
   Xliff,
   TargetState,
@@ -359,6 +360,19 @@ export function saveTranslatedTextsCore(
   };
 }
 
+export interface IRefreshXlfResult {
+  fileName: string;
+  insertedTranslations: number;
+  removedTranslations: number;
+  updatedSources: number;
+  updatedNotes: number;
+  removedNotes: number;
+  updatedMaxWidths: number;
+  addedSuggestions: number;
+  untranslatedCount: number;
+  needsReviewCount: number;
+}
+
 /**
  * Core logic for refreshing XLF from generated XLF
  */
@@ -366,7 +380,7 @@ export async function refreshXlfFromGXlfCore(
   generatedXlfFilePath: string,
   targetXlfFilePath: string,
   settings: Settings
-): Promise<ICoreResult<string>> {
+): Promise<ICoreResult<IRefreshXlfResult>> {
   // Validation
   if (!generatedXlfFilePath) {
     throw new Error(
@@ -403,13 +417,24 @@ export async function refreshXlfFromGXlfCore(
     appManifest,
   });
 
-  const report = result.getReport();
+  const refreshXlfResult: IRefreshXlfResult = {
+    fileName: path.basename(targetXlfFilePath),
+    insertedTranslations: result.numberOfAddedTransUnitElements,
+    removedTranslations: result.numberOfRemovedTransUnits,
+    updatedSources: result.numberOfUpdatedSources,
+    updatedNotes: result.numberOfUpdatedNotes,
+    removedNotes: result.numberOfRemovedNotes,
+    updatedMaxWidths: result.numberOfUpdatedMaxWidths,
+    addedSuggestions: result.numberOfSuggestionsAdded,
+    untranslatedCount: result.totalNumberOfNeedsTranslation,
+    needsReviewCount: result.totalNumberOfNeedsReview,
+  };
 
   // Prepare telemetry data (empty for refresh operation)
   const telemetryData: ITelemetryData = {};
 
   return {
-    data: report,
+    data: refreshXlfResult,
     telemetry: telemetryData,
   };
 }

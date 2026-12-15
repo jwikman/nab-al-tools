@@ -503,6 +503,7 @@ Refreshes a XLF language file using a generated XLF file (g.xlf). This tool perf
 - Preserves existing translations while adding new translation units
 - Maintains the state of translated units
 - Sorts the file according to the g.xlf structure
+- Returns a JSON object summarizing the refresh, including `fileName`, `insertedTranslations`, `removedTranslations`, `updatedSources`, `updatedNotes`, `removedNotes`, `updatedMaxWidths`, `addedSuggestions`, `untranslatedCount` (texts still needing translation after the refresh), and `needsReviewCount` (texts flagged for review after the refresh)
 
 #### getTextsToTranslate
 
