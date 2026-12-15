@@ -264,6 +264,17 @@ NAB AL Tools includes the **NAB-XLF-Translator agent**, a specialized AI assista
 - **Batch Processing**: Efficiently processes translations in batches with automatic progress tracking
 - **Continuous Operation**: Works without interruption until all translations are complete
 
+#### Agent Skills
+
+The agent's workflow knowledge is implemented as [VS Code Agent Skills](https://code.visualstudio.com/docs/agent-customization/agent-skills):
+
+- `xlf-tooling-fundamentals` — shared app discovery, language code derivation, translation tone, and technical preservation rules (not user-invocable; always loaded alongside the skills below)
+- `translate-xlf-files` — the full translation workflow
+- `review-xlf-files` — the batch review workflow
+- `manage-glossary` — the glossary create/add-language/review/validate workflow
+
+Because these are standard Agent Skills, they can be auto-discovered by Copilot based on your request, invoked directly as slash commands (e.g. `/translate-xlf-files`) from any chat session, or invoked indirectly through the `translateXlfFiles`, `reviewXlfFiles`, and `manageGlossary` prompt files described below, which additionally switch to the NAB-XLF-Translator agent persona.
+
 #### Usage
 
 The NAB-XLF-Translator agent is available through VS Code's Chat feature and can be invoked using the `/translateXlfFiles` prompt file or by using the NAB-XLF-Translator agent directly in GitHub Copilot Chat.
@@ -295,18 +306,19 @@ The agent follows this structured approach:
 
 #### Integration with translateXlfFiles Prompt
 
-The extension includes a `translateXlfFiles` prompt file that provides an intuitive interface for working with the NAB-XLF-Translator agent. This prompt file includes comprehensive instructions for app discovery, workflow management, and quality standards.
+The extension includes a `translateXlfFiles` prompt file that provides an intuitive interface for working with the NAB-XLF-Translator agent. The prompt itself only switches to the agent and invokes the `translate-xlf-files` skill, which holds the actual workflow instructions for app discovery, orchestration, and quality standards.
 
 This prompt will:
 
 1. Switch to the NAB-XLF-Translator agent
-2. Identify the AL application context, if not already established
-3. Build your AL application to generate the latest .g.xlf file
-4. Refresh the target XLF file to sync with any code changes
-5. Load relevant glossaries (both built-in and local)
-6. Process translations in batches, applying glossary terms and quality checks
-7. Save all translations with appropriate states
-8. Provide a final summary of completed translations
+2. Invoke the `translate-xlf-files` skill
+3. Identify the AL application context, if not already established
+4. Build your AL application to generate the latest .g.xlf file
+5. Refresh the target XLF file to sync with any code changes
+6. Load relevant glossaries (both built-in and local)
+7. Process translations in batches, applying glossary terms and quality checks
+8. Save all translations with appropriate states
+9. Provide a final summary of completed translations
 
 **Example Usage:**
 
@@ -328,16 +340,17 @@ Or add translations for new languages:
 
 #### Integration with reviewXlfFiles Prompt
 
-The extension also includes a `reviewXlfFiles` prompt file that helps review translations that need approval in XLF files. This prompt is designed to work alongside the NAB-XLF-Translator agent to handle translations marked with states like 'needs-review-translation' or 'needs-review-adaptation'.
+The extension also includes a `reviewXlfFiles` prompt file that helps review translations that need approval in XLF files. The prompt switches to the NAB-XLF-Translator agent and invokes the `review-xlf-files` skill to handle translations marked with states like 'needs-review-translation' or 'needs-review-adaptation'.
 
 This prompt will:
 
 1. Switch to the NAB-XLF-Translator agent
-2. Identify the AL application context
-3. Retrieve translations that need review (filtering by state)
-4. Review each translation for accuracy, consistency, and quality
-5. Update translations with appropriate states based on the review
-6. Provide a summary of reviewed translations
+2. Invoke the `review-xlf-files` skill
+3. Identify the AL application context
+4. Retrieve translations that need review (filtering by state)
+5. Review each translation for accuracy, consistency, and quality
+6. Update translations with appropriate states based on the review
+7. Provide a summary of reviewed translations
 
 **Example Usage:**
 
@@ -353,16 +366,17 @@ You can also specify which languages to review:
 
 #### Integration with manageGlossary Prompt
 
-The extension includes a `manageGlossary` prompt file that helps you create and manage project-specific glossary files. This prompt works with the NAB-XLF-Translator agent to ensure consistent terminology across your translations by creating local glossary.tsv files that override built-in Business Central glossary terms.
+The extension includes a `manageGlossary` prompt file that helps you create and manage project-specific glossary files. The prompt switches to the NAB-XLF-Translator agent and invokes the `manage-glossary` skill to ensure consistent terminology across your translations by creating local glossary.tsv files that override built-in Business Central glossary terms.
 
 This prompt will:
 
 1. Switch to the NAB-XLF-Translator agent
-2. Identify the AL application context and Translations folder
-3. Create or update a glossary.tsv file in the correct TSV format
-4. Add or modify terminology entries for specified languages
-5. Validate the file format and language codes
-6. Provide guidance on glossary structure and usage
+2. Invoke the `manage-glossary` skill
+3. Identify the AL application context and Translations folder
+4. Create or update a glossary.tsv file in the correct TSV format
+5. Add or modify terminology entries for specified languages
+6. Validate the file format and language codes
+7. Provide guidance on glossary structure and usage
 
 **Example Usage:**
 

@@ -1,19 +1,35 @@
 ---
-name: glossary-management
-description: "Instructions for managing Business Central AL glossary files - create, add languages, review, and validate terminology"
+name: manage-glossary
+description: "Create, extend, review, and validate Business Central AL glossary.tsv files that enforce consistent terminology across NAB AL Tools XLF translations. Use when asked to create a glossary, add a language column, review glossary terminology, or validate glossary structure."
+argument-hint: "[operation: create|add-language|review] [language code] [file path]"
 ---
 
-# Glossary Management Instructions
+# Manage Glossary
 
-Comprehensive instructions for managing Business Central AL glossary files using NAB AL Tools.
+Comprehensive workflow for managing Business Central AL glossary files using NAB AL Tools.
 
-## Reading Tool Results
+## Prerequisite
 
-Tool results may be written to disk when they exceed ~8KB. When this happens:
+Read [xlf-tooling-fundamentals](../xlf-tooling-fundamentals/SKILL.md) completely before proceeding. It covers app discovery, language code derivation, translation tone, XLF handling rules, JSON parsing, and the mandatory technical preservation rules — all of which apply throughout this workflow.
 
-1. Use `read_file` with `startLine=1, endLine=2000` to read the full content
-2. If the file is larger than 2000 lines, continue with additional `read_file` calls using the next range
-3. Always read the complete tool result before processing — do not rely on truncated previews
+## Tool Availability
+
+Check that these NAB AL Tools language model tools are available before starting: `getGlossaryTerms`, `getTranslatedTextsMap`, `getTranslatedTextsByState`, `refreshXlf` (`createLanguageXlf` only if new language XLF files need to be created).
+
+- **Required tools available** → proceed with the workflow below.
+- **Required tools unavailable in a delegated worker** → report the gap to the caller (orchestrator) without delegating again.
+- **Required tools unavailable, but you can delegate to another agent** → see [Delegation](#delegation).
+- **Required tools unavailable and delegation isn't possible** → inform the user: "NAB AL Tools language model tools are not available in this environment. Install/enable the NAB AL Tools VS Code extension to use this skill."
+
+## Delegation
+
+When the required tools are unavailable in the current session but you can delegate work to another agent, delegate the whole request to the `NAB-XLF-Translator` agent, which is guaranteed to have these tools. Give it a self-contained instruction equivalent to:
+
+> Perform this glossary operation: `<restate the user's full request verbatim, including operation/language/file-path arguments>`. Load and follow the manage-glossary skill's workflow (create, add-language, review, or validate) as your own instructions.
+
+If delegation is denied or the worker reports the tools are still missing, report the gap to the user — do not retry delegation.
+
+---
 
 ## Overview
 
@@ -197,7 +213,3 @@ Offer automatic fixes, re-validate after applying.
 ## Tools
 
 - **getGlossaryTerms** — fetches glossary terms for a specific language, returns filtered subset, used automatically during XLF translation
-
----
-
-**Note**: Referenced by NAB-XLF-Translator agent via `manageGlossary.prompt.md`. Follow these guidelines for all glossary operations.

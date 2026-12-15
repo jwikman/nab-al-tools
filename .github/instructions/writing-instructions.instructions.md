@@ -1,6 +1,6 @@
 ---
 description: Guidelines for writing effective instruction files that Copilot will follow
-applyTo: "**/instructions/*.instructions.md,**/prompts/*.prompt.md,**/agents/*.agent.md,!**/instructions/writing-instructions.instructions.md"
+applyTo: "**/instructions/*.instructions.md,**/prompts/*.prompt.md,**/agents/*.agent.md,**/skills/*/SKILL.md,!**/instructions/writing-instructions.instructions.md"
 ---
 
 # Writing Effective Instructions for GitHub Copilot
@@ -120,13 +120,14 @@ Applies only to built-in/harness-native tools (subagent dispatch, asking the use
 
 ### Decision Matrix
 
-| Use Case                | copilot-instructions.md | \*.instructions.md | Prompt Files |
-| :---------------------- | :---------------------- | :----------------- | :----------- |
-| General standards       | ✅                      | ❌                 | ❌           |
-| Language-specific rules | ❌                      | ✅                 | ❌           |
-| Specific task workflows | ❌                      | ❌                 | ✅           |
-| Team conventions        | ✅                      | ❌                 | ❌           |
-| Code generation style   | ❌                      | ✅                 | ❌           |
+| Use Case                        | copilot-instructions.md | \*.instructions.md | Prompt Files | Skill Files |
+| :------------------------------- | :----------------------- | :------------------ | :------------ | :----------- |
+| General standards                | ✅                       | ❌                  | ❌            | ❌           |
+| Language-specific rules          | ❌                       | ✅                  | ❌            | ❌           |
+| Specific task workflows          | ❌                       | ❌                  | ✅            | ❌           |
+| Team conventions                 | ✅                       | ❌                  | ❌            | ❌           |
+| Code generation style            | ❌                       | ✅                  | ❌            | ❌           |
+| Reusable, on-demand capabilities | ❌                       | ❌                  | ❌            | ✅           |
 
 ### File Types
 
@@ -141,12 +142,16 @@ Requires `applyTo` frontmatter (e.g., `applyTo: "**/*.al"`).
 Location: `.github/prompts/<task>.prompt.md`
 Requires `mode` and `tools` frontmatter.
 
+**`SKILL.md`** — Specialized, on-demand capabilities that Copilot auto-discovers (based on `description`) or that users invoke directly as a slash command. Unlike instructions, skills can bundle scripts, templates, and other resources alongside the Markdown body.
+Location: `<skills-root>/<skill-name>/SKILL.md` (e.g. `.github/skills/<skill-name>/SKILL.md`, or `./assets/skills/<skill-name>/SKILL.md` for an extension-contributed skill via the `chatSkills` contribution point).
+Requires `name` and `description` frontmatter; `name` must be kebab-case and match the parent folder name exactly, or the skill silently fails to load.
+
 ### File Naming Conventions
 
 **Instruction files** (`*.instructions.md`): **kebab-case**
 
 - `coding-guidelines.instructions.md`
-- `translation-workflow.instructions.md`
+- `documentation-writing.instructions.md`
 
 **Prompt files** (`*.prompt.md`): **camelCase**
 
@@ -158,10 +163,15 @@ Requires `mode` and `tools` frontmatter.
 - `code-reviewer.agent.md`
 - `test-generator.agent.md`
 
+**Skill files** (`SKILL.md`): folder name is **kebab-case** and matches the frontmatter `name` field exactly
+
+- `translate-xlf-files/SKILL.md` (`name: translate-xlf-files`)
+- `xlf-tooling-fundamentals/SKILL.md` (`name: xlf-tooling-fundamentals`)
+
 **Rationale:**
 
 - **camelCase for prompts**: Invoked in chat (e.g., `#prompt:translateXlfFiles`) — camelCase provides readability
-- **kebab-case for instructions/agents**: Documentation-like files, automatically loaded
+- **kebab-case for instructions/agents/skills**: Documentation-like files, automatically loaded or discovered
 - **Visual distinction**: Different casing helps distinguish file types at a glance
 
 ---
