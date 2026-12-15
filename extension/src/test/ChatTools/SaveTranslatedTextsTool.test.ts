@@ -79,10 +79,14 @@ suite("SaveTranslatedTextsTool", function () {
     };
 
     const result = await tool.invoke(options, token);
+    const parsedResult = JSON.parse(
+      (result.content as { value: string }[])[0].value
+    );
+    assert.strictEqual(parsedResult.savedCount, 2, "Unexpected savedCount");
     assert.strictEqual(
-      (result.content as { value: string }[])[0].value,
-      "2 translations saved successfully.",
-      "Unexpected result message"
+      parsedResult.propagatedCount,
+      0,
+      "Unexpected propagatedCount"
     );
 
     // Verify the file content was updated correctly
@@ -155,10 +159,14 @@ suite("SaveTranslatedTextsTool", function () {
     };
 
     const result = await tool.invoke(options, token);
+    const parsedResult = JSON.parse(
+      (result.content as { value: string }[])[0].value
+    );
+    assert.strictEqual(parsedResult.savedCount, 1, "Unexpected savedCount");
     assert.strictEqual(
-      (result.content as { value: string }[])[0].value,
-      "1 translation saved successfully.",
-      "Unexpected result message"
+      parsedResult.propagatedCount,
+      0,
+      "Unexpected propagatedCount"
     );
 
     // Verify the file content was updated correctly with Translation Token
@@ -219,10 +227,14 @@ suite("SaveTranslatedTextsTool", function () {
     };
 
     const result = await tool.invoke(options, token);
+    const parsedResult = JSON.parse(
+      (result.content as { value: string }[])[0].value
+    );
+    assert.strictEqual(parsedResult.savedCount, 1, "Unexpected savedCount");
     assert.strictEqual(
-      (result.content as { value: string }[])[0].value,
-      "1 translation saved successfully.",
-      "Unexpected result message"
+      parsedResult.propagatedCount,
+      0,
+      "Unexpected propagatedCount"
     );
 
     // Verify the file content was updated correctly with state attribute
@@ -284,10 +296,14 @@ suite("SaveTranslatedTextsTool", function () {
     };
 
     const result = await tool.invoke(options, token);
+    const parsedResult = JSON.parse(
+      (result.content as { value: string }[])[0].value
+    );
+    assert.strictEqual(parsedResult.savedCount, 1, "Unexpected savedCount");
     assert.strictEqual(
-      (result.content as { value: string }[])[0].value,
-      "1 translation saved successfully.",
-      "Unexpected result message"
+      parsedResult.propagatedCount,
+      0,
+      "Unexpected propagatedCount"
     );
 
     // Verify the file content was updated correctly with state attribute
@@ -502,10 +518,14 @@ suite("SaveTranslatedTextsTool", function () {
     };
 
     const result = await tool.invoke(options, token);
+    const parsedResult = JSON.parse(
+      (result.content as { value: string }[])[0].value
+    );
+    assert.strictEqual(parsedResult.savedCount, 1, "Unexpected savedCount");
     assert.strictEqual(
-      (result.content as { value: string }[])[0].value,
-      "3 translations saved successfully.",
-      "Should have saved 3 translations (1 explicit + 2 propagated)"
+      parsedResult.propagatedCount,
+      2,
+      "Unexpected propagatedCount (should have 2 propagated)"
     );
 
     const xlfDoc = Xliff.fromFileSync(tempXlfPath);
@@ -596,10 +616,14 @@ suite("SaveTranslatedTextsTool", function () {
     };
 
     const result = await tool.invoke(options, token);
+    const parsedResult = JSON.parse(
+      (result.content as { value: string }[])[0].value
+    );
+    assert.strictEqual(parsedResult.savedCount, 1, "Unexpected savedCount");
     assert.strictEqual(
-      (result.content as { value: string }[])[0].value,
-      "2 translations saved successfully.",
-      "Should have saved 2 translations"
+      parsedResult.propagatedCount,
+      1,
+      "Unexpected propagatedCount"
     );
 
     const xlfDoc = Xliff.fromFileSync(tempXlfPath);
@@ -679,10 +703,14 @@ suite("SaveTranslatedTextsTool", function () {
     };
 
     const result = await tool.invoke(options, token);
+    const parsedResult = JSON.parse(
+      (result.content as { value: string }[])[0].value
+    );
+    assert.strictEqual(parsedResult.savedCount, 1, "Unexpected savedCount");
     assert.strictEqual(
-      (result.content as { value: string }[])[0].value,
-      "3 translations saved successfully.",
-      "Should have saved 3 translations"
+      parsedResult.propagatedCount,
+      2,
+      "Unexpected propagatedCount"
     );
 
     const xlfDoc = Xliff.fromFileSync(tempXlfPath);
@@ -754,10 +782,14 @@ suite("SaveTranslatedTextsTool", function () {
     };
 
     const result = await tool.invoke(options, token);
+    const parsedResult = JSON.parse(
+      (result.content as { value: string }[])[0].value
+    );
+    assert.strictEqual(parsedResult.savedCount, 1, "Unexpected savedCount");
     assert.strictEqual(
-      (result.content as { value: string }[])[0].value,
-      "2 translations saved successfully.",
-      "Should have saved 2 translations (1 explicit + 1 propagated)"
+      parsedResult.propagatedCount,
+      1,
+      "Unexpected propagatedCount (1 explicit + 1 propagated)"
     );
 
     const xlfDoc = Xliff.fromFileSync(tempXlfPath);
@@ -843,10 +875,14 @@ suite("SaveTranslatedTextsTool", function () {
     };
 
     const result = await tool.invoke(options, token);
+    const parsedResult = JSON.parse(
+      (result.content as { value: string }[])[0].value
+    );
+    assert.strictEqual(parsedResult.savedCount, 1, "Unexpected savedCount");
     assert.strictEqual(
-      (result.content as { value: string }[])[0].value,
-      "1 translation saved successfully.",
-      "Should have saved only 1 translation (no propagation to needs-review states)"
+      parsedResult.propagatedCount,
+      0,
+      "Unexpected propagatedCount (no propagation to needs-review states)"
     );
 
     const xlfDoc = Xliff.fromFileSync(tempXlfPath);
@@ -936,9 +972,13 @@ suite("SaveTranslatedTextsTool", function () {
     };
 
     const result = await tool.invoke(options, token);
+    const parsedResult = JSON.parse(
+      (result.content as { value: string }[])[0].value
+    );
+    assert.strictEqual(parsedResult.savedCount, 1, "Unexpected savedCount");
     assert.strictEqual(
-      (result.content as { value: string }[])[0].value,
-      "1 translation saved successfully.",
+      parsedResult.propagatedCount,
+      0,
       "Should only propagate to NOT TRANSLATED, not to REVIEW or SUGGESTION"
     );
 
@@ -1039,9 +1079,13 @@ suite("SaveTranslatedTextsTool", function () {
     };
 
     const result = await tool.invoke(options, token);
+    const parsedResult = JSON.parse(
+      (result.content as { value: string }[])[0].value
+    );
+    assert.strictEqual(parsedResult.savedCount, 1, "Unexpected savedCount");
     assert.strictEqual(
-      (result.content as { value: string }[])[0].value,
-      "2 translations saved successfully.",
+      parsedResult.propagatedCount,
+      1,
       "Should only propagate to exact matches"
     );
 

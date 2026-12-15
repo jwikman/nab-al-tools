@@ -73,9 +73,7 @@ export class CreateLanguageXlfTool
       Telemetry.trackEvent("CreateLanguageXlfTool", result.telemetry);
 
       return new vscode.LanguageModelToolResult([
-        new vscode.LanguageModelTextPart(
-          `Successfully created XLF file: "${result.data.targetXlfFilepath}" with ${result.data.numberOfMatches} matches.`
-        ),
+        new vscode.LanguageModelTextPart(JSON.stringify(result.data)),
       ]);
     } catch (error) {
       const errorMessage =

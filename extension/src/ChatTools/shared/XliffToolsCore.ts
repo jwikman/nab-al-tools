@@ -178,12 +178,19 @@ export function getTextsToTranslateCore(
 /**
  * Core logic for saving translated texts to XLF file
  */
+export interface ISaveTranslatedTextsResult {
+  fileName: string;
+  savedCount: number;
+  propagatedCount: number;
+  targetLanguage: string;
+}
+
 export function saveTranslatedTextsCore(
   filePath: string,
   translations: ITranslationToSave[],
   settings: Settings,
   _languageFunctionsSettings?: LanguageFunctionsSettings
-): ICoreResult<string> {
+): ICoreResult<ISaveTranslatedTextsResult> {
   // Validation
   if (!filePath) {
     throw new Error(
@@ -206,7 +213,8 @@ export function saveTranslatedTextsCore(
   const languageFunctionsSettings =
     _languageFunctionsSettings ?? new LanguageFunctionsSettings(settings);
 
-  let translatedCount = 0;
+  let savedCount = 0;
+  let propagatedCount = 0;
   for (const translation of translations) {
     const tu = xliffDoc.transunit.find((tu) => tu.id === translation.id);
     if (tu) {
@@ -218,7 +226,7 @@ export function saveTranslatedTextsCore(
       }
       tu.target.textContent = translation.targetText;
 
-      translatedCount++;
+      savedCount++;
 
       // Determine if this translation should be propagated to other units with the same source
       // Propagate for: undefined, translated, final, signed-off (but not needs-review-translation)
@@ -320,7 +328,7 @@ export function saveTranslatedTextsCore(
             }
           }
 
-          translatedCount++;
+          propagatedCount++;
         }
       }
     } else {
@@ -336,26 +344,22 @@ export function saveTranslatedTextsCore(
     "UTF8"
   );
 
-  const pluralize = (text: string, count: number): string => {
-    if (count === 1) {
-      return text;
-    }
-    return `${text}s`; // Simple pluralization
+  const saveTranslatedTextsResult: ISaveTranslatedTextsResult = {
+    fileName: path.basename(filePath),
+    savedCount,
+    propagatedCount,
+    targetLanguage: xliffDoc.targetLanguage,
   };
-
-  const result = `${translatedCount} ${pluralize(
-    "translation",
-    translatedCount
-  )} saved successfully.`;
 
   // Prepare telemetry data
   const telemetryData: ITelemetryData = {
     targetLanguage: xliffDoc.targetLanguage,
-    savedCount: translatedCount,
+    savedCount,
+    propagatedCount,
   };
 
   return {
-    data: result,
+    data: saveTranslatedTextsResult,
     telemetry: telemetryData,
   };
 }

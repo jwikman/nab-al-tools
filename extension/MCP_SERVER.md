@@ -260,6 +260,13 @@ The server is also bundled with the NAB AL Tools VS Code extension and can be ru
 - `appFolderPath` (optional): Absolute path to the AL app folder. When provided, settings are resolved fresh from this folder instead of the app from the last `initialize` call, and `initialize` does not need to have been called first. **Required** when multiple agents/processes share this MCP server and work on different app folders in parallel.
 - `workspaceFilePath` (optional): Path to a `.code-workspace` file for additional settings, used together with `appFolderPath`. **Never inherited** from a prior `initialize` call, even for the same app folder - pass it explicitly here whenever workspace-file settings matter for this call.
 
+**Returns**: JSON object summarizing the save:
+
+- `fileName`: Name of the XLF file translations were saved to
+- `savedCount`: Number of translation units explicitly saved from the `translations` input
+- `propagatedCount`: Number of additional units automatically updated because they shared the same source text
+- `targetLanguage`: Target language of the XLF file
+
 ### 6. createLanguageXlf
 
 **Purpose**: Create a new XLF file for a specified target language based on a generated XLF file

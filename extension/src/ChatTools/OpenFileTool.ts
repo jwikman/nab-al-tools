@@ -20,6 +20,14 @@ export interface IOpenFileParameters {
   column?: number;
 }
 
+export interface IOpenFileResult {
+  success: true;
+  filePath: string;
+  wasAlreadyOpen: boolean;
+  line?: number;
+  column?: number;
+}
+
 export class OpenFileTool
   implements vscode.LanguageModelTool<IOpenFileParameters> {
   async invoke(
@@ -152,18 +160,19 @@ export class OpenFileTool
         wasAlreadyOpen: isOpenInEditor,
       });
 
-      const resultMessage = isOpenInEditor
-        ? `Focused on already open file: "${absolutePath}"`
-        : `Successfully opened and focused file: "${absolutePath}"`;
-
-      const positionInfo = hasLineNumber
-        ? ` at line ${params.line}${
-            params.column ? `, column ${params.column}` : ""
-          }`
-        : "";
+      const openFileResult: IOpenFileResult = {
+        success: true,
+        filePath: absolutePath,
+        wasAlreadyOpen: isOpenInEditor,
+        ...(hasLineNumber &&
+          params.line !== undefined && {
+            line: params.line,
+            ...(params.column !== undefined && { column: params.column }),
+          }),
+      };
 
       return new vscode.LanguageModelToolResult([
-        new vscode.LanguageModelTextPart(resultMessage + positionInfo),
+        new vscode.LanguageModelTextPart(JSON.stringify(openFileResult)),
       ]);
     } catch (error) {
       const errorMessage =

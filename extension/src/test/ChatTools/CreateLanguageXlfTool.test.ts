@@ -8,6 +8,19 @@ import { xliffCache } from "../../Xliff/XLIFFCache";
 const testAppPath = "../../../../test-app/Xliff-test/Translations/";
 const tempFiles: string[] = [];
 
+interface ICreateLanguageXlfResult {
+  targetXlfFilepath: string;
+  numberOfMatches: number;
+}
+
+function tryParseResult(value: string): ICreateLanguageXlfResult | undefined {
+  try {
+    return JSON.parse(value);
+  } catch {
+    return undefined;
+  }
+}
+
 suite("CreateLanguageXlfTool", function () {
   let tool: CreateLanguageXlfTool;
 
@@ -93,20 +106,19 @@ suite("CreateLanguageXlfTool", function () {
 
     // Require success path since prerequisites are verified
     assert.ok(
-      content.value.includes("Successfully created"),
-      `Expected successful creation when prerequisites met. Actual output: ${content.value}`
-    );
-    assert.ok(
       !content.value.includes("Error"),
       `Should not contain error when prerequisites met. Actual output: ${content.value}`
     );
 
-    // Extract and verify the created file exists
-    const match = content.value.match(/"([^"]+\.xlf)"/);
-    assert.ok(match && match[1], "Expected file path in success message");
+    const parsedResult = tryParseResult(content.value);
+    assert.ok(
+      parsedResult?.targetXlfFilepath,
+      `Expected targetXlfFilepath in result. Actual output: ${content.value}`
+    );
 
-    if (match && match[1]) {
-      const createdFile = match[1];
+    // Verify the created file exists
+    if (parsedResult?.targetXlfFilepath) {
+      const createdFile = parsedResult.targetXlfFilepath;
       assert.ok(
         fs.existsSync(createdFile),
         "Target XLF file should exist after creation"
@@ -137,16 +149,18 @@ suite("CreateLanguageXlfTool", function () {
     const result = await tool.invoke(options, token);
     const content = result.content[0] as vscode.LanguageModelTextPart;
 
+    const parsedResult = tryParseResult(content.value);
     assert.ok(
-      content.value.includes("Successfully created") ||
-        content.value.includes("Error"),
+      parsedResult?.targetXlfFilepath || content.value.includes("Error"),
       "Expected result message"
     );
 
     // Clean up created file
-    const match = content.value.match(/"([^"]+\.xlf)"/);
-    if (match && match[1] && fs.existsSync(match[1])) {
-      tempFiles.push(match[1]);
+    if (
+      parsedResult?.targetXlfFilepath &&
+      fs.existsSync(parsedResult.targetXlfFilepath)
+    ) {
+      tempFiles.push(parsedResult.targetXlfFilepath);
     }
   });
 
@@ -173,15 +187,18 @@ suite("CreateLanguageXlfTool", function () {
 
     // The cache should be invalidated for the created file
     // We can't directly test cache invalidation, but we can verify the tool executed
+    const parsedResult = tryParseResult(content.value);
     assert.ok(
-      content.value.includes("Successfully") || content.value.includes("Error"),
+      parsedResult?.targetXlfFilepath || content.value.includes("Error"),
       "Expected tool to complete"
     );
 
     // Clean up
-    const match = content.value.match(/"([^"]+\.xlf)"/);
-    if (match && match[1] && fs.existsSync(match[1])) {
-      tempFiles.push(match[1]);
+    if (
+      parsedResult?.targetXlfFilepath &&
+      fs.existsSync(parsedResult.targetXlfFilepath)
+    ) {
+      tempFiles.push(parsedResult.targetXlfFilepath);
     }
   });
 
@@ -217,10 +234,11 @@ suite("CreateLanguageXlfTool", function () {
     const content = result.content[0] as vscode.LanguageModelTextPart;
 
     // Either cancelled or completed (timing-dependent)
+    const parsedResult = tryParseResult(content.value);
     assert.ok(
       content.value.includes("cancelled") ||
         content.value.includes("canceled") ||
-        content.value.includes("Successfully") ||
+        parsedResult?.targetXlfFilepath ||
         content.value.includes("Error"),
       "Expected some result"
     );
@@ -274,15 +292,18 @@ suite("CreateLanguageXlfTool", function () {
     const content = result.content[0] as vscode.LanguageModelTextPart;
 
     // Should complete successfully with default value
+    const parsedResult = tryParseResult(content.value);
     assert.ok(
-      content.value.includes("Successfully") || content.value.includes("Error"),
+      parsedResult?.targetXlfFilepath || content.value.includes("Error"),
       "Expected result with default matchBaseAppTranslation"
     );
 
     // Clean up
-    const match = content.value.match(/"([^"]+\.xlf)"/);
-    if (match && match[1] && fs.existsSync(match[1])) {
-      tempFiles.push(match[1]);
+    if (
+      parsedResult?.targetXlfFilepath &&
+      fs.existsSync(parsedResult.targetXlfFilepath)
+    ) {
+      tempFiles.push(parsedResult.targetXlfFilepath);
     }
   });
 });

@@ -211,6 +211,17 @@ Saves translated texts to an XLF file with batch support.
 }
 ```
 
+Returns a JSON object summarizing the save:
+
+```typescript
+{
+  "fileName": "MyApp.sv-SE.xlf",
+  "savedCount": 1,
+  "propagatedCount": 0,
+  "targetLanguage": "sv-SE"
+}
+```
+
 ### Translation Discovery
 
 #### `getTextsToTranslate`
@@ -305,6 +316,15 @@ Creates new XLF files for additional languages with optional base app matching.
   "targetLanguageCode": "da-DK",
   "matchBaseAppTranslation": true,
   "appFolderPath": "/path/to/app" // Optional, falls back to the last 'initialize' call
+}
+```
+
+Returns a JSON object:
+
+```typescript
+{
+  "numberOfMatches": 42,
+  "targetXlfFilepath": "/path/to/app/Translations/MyApp.da-DK.xlf"
 }
 ```
 

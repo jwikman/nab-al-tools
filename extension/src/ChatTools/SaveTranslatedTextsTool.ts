@@ -56,7 +56,7 @@ export class SaveTranslatedTextsTool
       Telemetry.trackEvent("SaveTranslatedTextsTool", result.telemetry);
 
       return new vscode.LanguageModelToolResult([
-        new vscode.LanguageModelTextPart(result.data),
+        new vscode.LanguageModelTextPart(JSON.stringify(result.data)),
       ]);
     } catch (error) {
       // For validation errors (file not found, invalid ID), re-throw

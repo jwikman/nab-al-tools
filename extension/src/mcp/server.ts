@@ -650,7 +650,7 @@ server.registerTool(
   "saveTranslatedTexts",
   {
     description:
-      "This tool writes translated texts to a specified XLF file using settings for the app. It accepts an array of translation objects, each containing a unique identifier and the translated text to be saved. For optimal performance, submit multiple translations in a single batch rather than making individual calls. This tool enables efficient updating of XLF files with new or revised translations, maintaining the integrity of the XLIFF format while updating only the specified translation units. By default, settings are taken from the last 'initialize' call; pass 'appFolderPath' to target a specific app instead (REQUIRED when multiple agents/processes share this MCP server and work on different app folders in parallel, to avoid using another app's settings).",
+      "This tool writes translated texts to a specified XLF file using settings for the app. It accepts an array of translation objects, each containing a unique identifier and the translated text to be saved. For optimal performance, submit multiple translations in a single batch rather than making individual calls. This tool enables efficient updating of XLF files with new or revised translations, maintaining the integrity of the XLIFF format while updating only the specified translation units. By default, settings are taken from the last 'initialize' call; pass 'appFolderPath' to target a specific app instead (REQUIRED when multiple agents/processes share this MCP server and work on different app folders in parallel, to avoid using another app's settings). Returns a JSON object summarizing the save: fileName, savedCount (number of translation units explicitly saved from the 'translations' input), propagatedCount (number of additional units automatically updated because they shared the same source text), and targetLanguage.",
     inputSchema: saveTranslatedTextsSchema.shape,
     annotations: {
       title: "Save Translated Texts",
@@ -677,8 +677,13 @@ server.registerTool(
           content: [
             {
               type: "text",
-              text:
-                "No translations provided. No translations have been saved.",
+              text: JSON.stringify({
+                fileName: path.basename(filePath),
+                savedCount: 0,
+                propagatedCount: 0,
+                message:
+                  "No translations provided. No translations have been saved.",
+              }),
             },
           ],
         };
@@ -703,7 +708,7 @@ server.registerTool(
         content: [
           {
             type: "text",
-            text: result.data,
+            text: JSON.stringify(result.data, null, 2),
           },
         ],
       };
@@ -718,7 +723,7 @@ server.registerTool(
   "createLanguageXlf",
   {
     description:
-      "This tool creates a new XLF file for a specified target language based on the app's generated XLF file. The tool creates a new XLF file ready for translation, optionally pre-populated with matching translations from Microsoft's base application. This streamlines the localization workflow by providing a foundation for translating AL extensions to new languages. By default, the app is the one from the last 'initialize' call; pass 'appFolderPath' to target a specific app instead (REQUIRED when multiple agents/processes share this MCP server and work on different app folders in parallel, to avoid creating the file against another app's generated XLF file).",
+      "This tool creates a new XLF file for a specified target language based on the app's generated XLF file. The tool creates a new XLF file ready for translation, optionally pre-populated with matching translations from Microsoft's base application. This streamlines the localization workflow by providing a foundation for translating AL extensions to new languages. By default, the app is the one from the last 'initialize' call; pass 'appFolderPath' to target a specific app instead (REQUIRED when multiple agents/processes share this MCP server and work on different app folders in parallel, to avoid creating the file against another app's generated XLF file). Returns a JSON object containing numberOfMatches (number of translations matched from the base app, if enabled) and targetXlfFilepath (path to the newly created XLF file).",
     inputSchema: createLanguageXlfSchema.shape,
     annotations: {
       title: "Create Target Language XLF File",
@@ -768,7 +773,7 @@ server.registerTool(
         content: [
           {
             type: "text",
-            text: `Successfully created XLF file: "${result.data.targetXlfFilepath}" with ${result.data.numberOfMatches} matches.`,
+            text: JSON.stringify(result.data, null, 2),
           },
         ],
       };
