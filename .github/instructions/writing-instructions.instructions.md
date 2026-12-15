@@ -15,6 +15,8 @@ Guidelines for creating instruction files that GitHub Copilot reliably follows.
 - **Short imperative directives** — "Do X", not narrative explanations
 - **Specific examples over abstract rules** — show correct AND incorrect patterns
 - **Iterate and refine** — start small, test with real work, add one instruction at a time
+- **Stay harness-agnostic for built-in tools** — describe things like subagent dispatch or asking the user in natural language, not by a specific harness's tool name; our own project tools (e.g., MCP/extension tools) keep stable names and are fine to name directly
+- **Be compact** — don't instruct an agent on things a capable agent already knows or can figure out on its own; every line should earn its place
 
 ---
 
@@ -90,6 +92,27 @@ Format as lists with specific rules:
 ### Provide Concrete Examples
 
 Always show correct AND incorrect patterns with code blocks.
+
+### Omit the Obvious
+
+Only instruct on things that are non-obvious, project-specific, or easy to get wrong. Skip anything a capable agent already knows or can reliably infer.
+
+❌ "Read the file before editing it", "Write syntactically valid code", "Use descriptive variable names"
+
+✅ Keep instructions for project-specific conventions, non-default choices, and things the agent cannot discover on its own (e.g., "Use Fibonacci story points: 1, 2, 3, 5, 8, 13")
+
+### Stay Harness-Agnostic
+
+Applies only to built-in/harness-native tools (subagent dispatch, asking the user, tracking todos) — not to our own project tools, which keep stable names across harnesses.
+
+❌ "Call `runSubagent` with this exact frontmatter block, then parse its JSON response as follows: ..."
+
+✅ "Delegate this work to a subagent, marking it so the subagent skips the interactive question flow and returns a structured result"
+
+- Don't hardcode built-in tool names — describe the capability instead ("delegate to a subagent", "ask the user a clarifying question", "track progress with a todo list")
+- Don't show exact built-in tool-call syntax, parameters, or wire formats — these differ between harnesses and go stale quickly
+- Do name our own project tools directly (e.g., `getRepoSettings`, `createLanguageXlf`) — stable, part of the project's contract
+- Subject-matter code samples (TypeScript, AL) are unaffected — the restriction only covers built-in tool-invocation mechanics
 
 ---
 
@@ -190,3 +213,15 @@ Copilot does NOT support instructions that attempt to:
 - "Be more accurate"
 - "Don't miss any issues"
 - "Follow best practices"
+
+**❌ Built-in-tool names or invocation syntax (does not apply to our own project tools):**
+
+- "Call `runSubagent` with..."
+- "Use `vscode_askQuestions` to..."
+- Workaround: Describe the capability in natural language ("delegate to a subagent", "ask the user a clarifying question"); our own project tools (e.g., `refreshXlf`, `getRepoSettings`) are stable and fine to name directly
+
+**❌ Restating the obvious:**
+
+- "Write code that compiles"
+- "Read the file before changing it"
+- Workaround: Keep only non-obvious, project-specific guidance
