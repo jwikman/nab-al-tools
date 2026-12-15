@@ -19,7 +19,7 @@ This skill's default workflow never calls NAB AL Tools language model tools dire
 - **You were dispatched as a worker (prep or per-language subagent) and are missing a required tool** → report the gap to your caller. Do not delegate further.
 - **You can delegate work to another agent (and are not already a dispatched worker)** → you are the orchestrator. Follow the Orchestration Steps below as written; they already spawn the prep subagent and per-language subagents for you. You don't need these tools yourself.
 - **You cannot delegate, but you have the required tools yourself** → see [Sequential Fallback](#sequential-fallback).
-- **You cannot delegate and do not have the required tools** → inform the user: "NAB AL Tools language model tools are not available in this environment, and this session cannot delegate to another agent. Install/enable the NAB AL Tools VS Code extension, or switch to a session that can delegate, to use this skill."
+- **You cannot delegate and do not have the required tools** → inform the user: "NAB AL Tools language model tools are not available in this environment, and this session cannot delegate to another agent. Install/enable the NAB AL Tools VS Code extension, or switch directly to the NAB-XLF-Translator agent (which has these tools built in), to use this skill."
 
 ## Sequential Fallback
 
@@ -246,7 +246,7 @@ Each new subagent gets a fresh context window, avoiding context exhaustion from 
 
 After all subagent sessions complete for all languages:
 
-1. Run `refreshXlf` one final time per language (spawn a subagent for this if multiple languages)
+1. Run `refreshXlf` one final time per language. If you have `refreshXlf` yourself, call it directly for a single language, or spawn subagents for multiple languages to verify them in parallel. If you don't have the tool (delegation-only orchestrator), delegate every call to a subagent regardless of language count.
 2. Confirm all texts are translated
 3. Present a combined summary table (10 most challenging translations per language)
 

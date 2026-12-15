@@ -14,20 +14,23 @@ Read [xlf-tooling-fundamentals](../xlf-tooling-fundamentals/SKILL.md) completely
 
 ## Tool Availability
 
-Check that these NAB AL Tools language model tools are available before starting: `getGlossaryTerms`, `getTranslatedTextsMap`, `getTranslatedTextsByState`, `refreshXlf` (`createLanguageXlf` only if new language XLF files need to be created).
+Most operations below read and write the local `glossary.tsv` file directly and need no NAB AL Tools at all — this includes Review Glossary (§3) and Validate Glossary Structure (§4) in full, and the TSV-only parts of Create (§1) and Add Language (§2). Proceed with those regardless of tool availability.
 
-- **Required tools available** → proceed with the workflow below.
-- **Required tools unavailable in a delegated worker** → report the gap to the caller (orchestrator) without delegating again.
-- **Required tools unavailable, but you can delegate to another agent** → see [Delegation](#delegation).
-- **Required tools unavailable and delegation isn't possible** → inform the user: "NAB AL Tools language model tools are not available in this environment. Install/enable the NAB AL Tools VS Code extension to use this skill."
+NAB AL Tools are only needed for specific, mostly optional sub-steps: `refreshXlf`/`getTranslatedTextsMap`/`getTranslatedTextsByState` for extracting candidate terms from existing XLF translations, `getGlossaryTerms` for filtering against the built-in BC glossary, and `createLanguageXlf` for creating new language XLF files. Before using one of these for a specific sub-step:
+
+- **Available** → use it as described in that step.
+- **Unavailable in a delegated worker** → report the gap to the caller (orchestrator) without delegating again.
+- **Unavailable, but you can delegate to another agent** → see [Delegation](#delegation) for that sub-step only.
+- **Unavailable and delegation isn't possible, for an optional enhancement** (e.g., offering `createLanguageXlf`, or the "Optional: Populate" step) → skip it and tell the user what was skipped and why.
+- **Unavailable and delegation isn't possible, for the specific operation the user requested** (e.g., they asked to extract terms from existing XLF translations) → do not silently substitute a different approach. Tell the user the capability is unavailable in this session, suggest switching directly to the `NAB-XLF-Translator` agent (which has these tools built in), and ask how they'd like to proceed otherwise (e.g., a different seed-term option, or stop here).
 
 ## Delegation
 
-When the required tools are unavailable in the current session but you can delegate work to another agent, delegate the whole request to the `NAB-XLF-Translator` agent, which is guaranteed to have these tools. Give it a self-contained instruction equivalent to:
+When a specific sub-step needs a tool that isn't available in the current session but you can delegate work to another agent, delegate just that sub-step to the `NAB-XLF-Translator` agent, which is guaranteed to have these tools. Give it a self-contained instruction equivalent to:
 
-> Perform this glossary operation: `<restate the user's full request verbatim, including operation/language/file-path arguments>`. Load and follow the manage-glossary skill's workflow (create, add-language, review, or validate) as your own instructions.
+> Perform this part of a glossary operation: `<describe the specific sub-step, e.g. "extract glossary candidates from <xlfPath>">`. Return the result so I can continue the glossary operation.
 
-If delegation is denied or the worker reports the tools are still missing, report the gap to the user — do not retry delegation.
+If delegation is denied or the worker reports the tool is still missing, treat it as unavailable and skip that sub-step as described above.
 
 ---
 

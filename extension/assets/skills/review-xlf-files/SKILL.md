@@ -19,7 +19,7 @@ Check that these NAB AL Tools language model tools are available before starting
 - **Required tools available** → proceed with the workflow below.
 - **Required tools unavailable in a delegated worker** → report the gap to the caller (orchestrator) without delegating again.
 - **Required tools unavailable, but you can delegate to another agent** → see [Delegation](#delegation).
-- **Required tools unavailable and delegation isn't possible** → inform the user: "NAB AL Tools language model tools are not available in this environment. Install/enable the NAB AL Tools VS Code extension to use this skill."
+- **Required tools unavailable and delegation isn't possible** → inform the user: "NAB AL Tools language model tools are not available in this environment, and this session cannot delegate to another agent. Install/enable the NAB AL Tools VS Code extension, or switch directly to the NAB-XLF-Translator agent (which has these tools built in), to use this skill."
 
 ## Delegation
 
