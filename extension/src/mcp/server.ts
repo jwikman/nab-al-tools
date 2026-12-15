@@ -671,24 +671,6 @@ server.registerTool(
         workspaceFilePath,
       } = parsed;
 
-      // Handle case where translations is undefined or empty
-      if (!translations || translations.length === 0) {
-        return {
-          content: [
-            {
-              type: "text",
-              text: JSON.stringify({
-                fileName: path.basename(filePath),
-                savedCount: 0,
-                propagatedCount: 0,
-                message:
-                  "No translations provided. No translations have been saved.",
-              }),
-            },
-          ],
-        };
-      }
-
       let settings: Settings;
       if (appFolderPath) {
         settings = resolveAppContextFromFolder(appFolderPath, workspaceFilePath)
@@ -698,9 +680,11 @@ server.registerTool(
         settings = globalSettings;
       }
 
+      // translations is optional/may be empty (min: 0); saveTranslatedTextsCore
+      // handles an empty array as a no-op (returns zero counts, skips writing).
       const result = saveTranslatedTextsCore(
         filePath,
-        translations as ITranslationToSave[],
+        (translations ?? []) as ITranslationToSave[],
         settings
       );
 

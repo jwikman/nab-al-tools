@@ -213,6 +213,11 @@ export function saveTranslatedTextsCore(
   const languageFunctionsSettings =
     _languageFunctionsSettings ?? new LanguageFunctionsSettings(settings);
 
+  // Translation units explicitly submitted in this batch are saved via their own
+  // iteration below, not via propagation - exclude them so propagatedCount isn't
+  // double-counted when two submitted units share the same source text.
+  const explicitlySubmittedIds = new Set(translations.map((t) => t.id));
+
   let savedCount = 0;
   let propagatedCount = 0;
   for (const translation of translations) {
@@ -267,7 +272,11 @@ export function saveTranslatedTextsCore(
       // If targetState is "translated", "final", "signed-off" or undefined, update all other transUnits with the same source
       if (shouldPropagate) {
         const matchingUnits = xliffDoc.transunit.filter((otherTu) => {
-          if (otherTu.id === tu.id || otherTu.source !== sourceText) {
+          if (
+            otherTu.id === tu.id ||
+            otherTu.source !== sourceText ||
+            explicitlySubmittedIds.has(otherTu.id)
+          ) {
             return false;
           }
 
@@ -336,13 +345,17 @@ export function saveTranslatedTextsCore(
     }
   }
 
-  xliffDoc.toFileSync(
-    filePath,
-    languageFunctionsSettings.replaceSelfClosingXlfTags,
-    languageFunctionsSettings.formatXml,
-    languageFunctionsSettings.searchReplaceBeforeSaveXliff,
-    "UTF8"
-  );
+  // Skip writing the file when nothing was submitted - avoids an unnecessary
+  // re-serialization (and potential reformatting) of an unmodified document.
+  if (translations.length > 0) {
+    xliffDoc.toFileSync(
+      filePath,
+      languageFunctionsSettings.replaceSelfClosingXlfTags,
+      languageFunctionsSettings.formatXml,
+      languageFunctionsSettings.searchReplaceBeforeSaveXliff,
+      "UTF8"
+    );
+  }
 
   const saveTranslatedTextsResult: ISaveTranslatedTextsResult = {
     fileName: path.basename(filePath),

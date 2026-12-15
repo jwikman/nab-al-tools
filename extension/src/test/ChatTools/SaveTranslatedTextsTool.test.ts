@@ -1104,6 +1104,125 @@ suite("SaveTranslatedTextsTool", function () {
     );
   });
 
+  test("should not double-count propagation when both matching units are explicitly submitted", async function () {
+    const tempXlfPath = getTestXliff(`<?xml version="1.0" encoding="utf-8"?>
+<xliff version="1.2" xmlns="urn:oasis:names:tc:xliff:document:1.2" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="urn:oasis:names:tc:xliff:document:1.2 xliff-core-1.2-transitional.xsd">
+  <file datatype="xml" source-language="en-US" target-language="sv-SE" original="Al">
+    <body>
+      <group id="body">
+        <trans-unit id="ID1" translate="yes" xml:space="preserve">
+          <source>Code</source>
+          <target>[NAB: NOT TRANSLATED]</target>
+        </trans-unit>
+        <trans-unit id="ID2" translate="yes" xml:space="preserve">
+          <source>Code</source>
+          <target>[NAB: NOT TRANSLATED]</target>
+        </trans-unit>
+      </group>
+    </body>
+  </file>
+</xliff>
+`);
+
+    const languageFunctionSettings = new LanguageFunctionsSettings(
+      SettingsLoader.getSettings()
+    );
+    languageFunctionSettings.useTargetStates = false;
+    languageFunctionSettings.autoAcceptSuggestions = true;
+
+    const tool = new SaveTranslatedTextsTool();
+    tool.languageFunctionsSettings = languageFunctionSettings;
+    const token = new vscode.CancellationTokenSource().token;
+
+    // Both ID1 and ID2 share the same source and are both explicitly submitted
+    // in the same batch - ID2 must not also be counted as propagated.
+    const translations = [
+      { id: "ID1", targetText: "Kod" },
+      { id: "ID2", targetText: "Kod" },
+    ];
+
+    const options = {
+      input: {
+        filePath: tempXlfPath,
+        translations: translations,
+      },
+      toolInvocationToken: undefined,
+    };
+
+    const result = await tool.invoke(options, token);
+    const parsedResult = JSON.parse(
+      (result.content as { value: string }[])[0].value
+    );
+    assert.strictEqual(
+      parsedResult.savedCount,
+      2,
+      "Both explicitly submitted units should count as saved"
+    );
+    assert.strictEqual(
+      parsedResult.propagatedCount,
+      0,
+      "Units already explicitly submitted must not also be counted as propagated"
+    );
+
+    const xlfDoc = Xliff.fromFileSync(tempXlfPath);
+    assert.strictEqual(xlfDoc.transunit[0].target.textContent, "Kod");
+    assert.strictEqual(xlfDoc.transunit[1].target.textContent, "Kod");
+  });
+
+  test("should return full result shape and skip writing the file when translations is empty", async function () {
+    const originalContent = `<?xml version="1.0" encoding="utf-8"?>
+<xliff version="1.2" xmlns="urn:oasis:names:tc:xliff:document:1.2" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="urn:oasis:names:tc:xliff:document:1.2 xliff-core-1.2-transitional.xsd">
+  <file datatype="xml" source-language="en-US" target-language="sv-SE" original="Al">
+    <body>
+      <group id="body">
+        <trans-unit id="ID1" translate="yes" xml:space="preserve">
+          <source>Code</source>
+          <target>[NAB: NOT TRANSLATED]</target>
+        </trans-unit>
+      </group>
+    </body>
+  </file>
+</xliff>
+`;
+    const tempXlfPath = getTestXliff(originalContent);
+
+    const tool = new SaveTranslatedTextsTool();
+    const token = new vscode.CancellationTokenSource().token;
+
+    const options = {
+      input: {
+        filePath: tempXlfPath,
+        translations: [],
+      },
+      toolInvocationToken: undefined,
+    };
+
+    const result = await tool.invoke(options, token);
+    const parsedResult = JSON.parse(
+      (result.content as { value: string }[])[0].value
+    );
+    assert.strictEqual(parsedResult.savedCount, 0, "Unexpected savedCount");
+    assert.strictEqual(
+      parsedResult.propagatedCount,
+      0,
+      "Unexpected propagatedCount"
+    );
+    assert.strictEqual(
+      parsedResult.targetLanguage,
+      "sv-SE",
+      "Expected targetLanguage to always be present in the result, even when no translations were submitted"
+    );
+
+    const rawFileContentAfter = fs.readFileSync(tempXlfPath, {
+      encoding: "utf-8",
+    });
+    assert.strictEqual(
+      rawFileContentAfter,
+      originalContent,
+      "File should not be rewritten when no translations are submitted"
+    );
+  });
+
   test("should clear xliff cache after saving translations", async function () {
     const tempXlfPath = getTestXliff(`<?xml version="1.0" encoding="utf-8"?>
 <xliff version="1.2" xmlns="urn:oasis:names:tc:xliff:document:1.2" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="urn:oasis:names:tc:xliff:document:1.2 xliff-core-1.2-transitional.xsd">
