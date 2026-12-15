@@ -6,7 +6,9 @@ tools:
     "read/readFile",
     "edit",
     "search",
+    "read"
     "agent",
+    "task",
     "nabsolutions.nab-al-tools/buildAlPackage",
     "nabsolutions.nab-al-tools/createLanguageXlf",
     "nabsolutions.nab-al-tools/getGlossaryTerms",
@@ -18,7 +20,9 @@ tools:
     "nabsolutions.nab-al-tools/saveTranslatedTexts",
     "nabsolutions.nab-al-tools/openFile",
     "todo",
+    "sql",
     "vscode/askQuestions",
+    "ask_user",
   ]
 target: vscode
 ---
