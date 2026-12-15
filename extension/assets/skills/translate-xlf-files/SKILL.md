@@ -280,7 +280,8 @@ RETURN summary to orchestrator
 - **One save per fetch** — translate all fetched texts, then save them in a single `saveTranslatedTexts` call (do NOT split into sub-batches)
 - **Max iterations: 4** — safety guard (~400 texts); return summary if reached
 - **No pauses** — translate continuously, no permission requests
-- **Brief progress** — "Batch N: Saved X translations. Continuing..."
+- **Use the tool's own counts** — `saveTranslatedTexts` returns `{ savedCount, propagatedCount }`; use these directly for progress/summary reporting instead of counting the translations array yourself
+- **Brief progress** — "Batch N: Saved X translations. Continuing..." (append ", Y auto-propagated to matching source texts" when `propagatedCount > 0`)
 
 ### Termination
 
@@ -294,7 +295,8 @@ Return structured summary when the loop ends:
 
 ```
 Translation Summary:
-- Texts translated: <count>
+- Texts translated: <count>  (sum of savedCount across all saveTranslatedTexts calls this session)
+- Auto-propagated: <count>  (sum of propagatedCount across all saveTranslatedTexts calls; omit line if 0)
 - Iterations completed: <count>
 - More texts remain: Yes/No
 - Errors: <count and details, if any>
@@ -398,6 +400,7 @@ After **all** languages complete, provide one markdown table per language **only
 
 Aggregate review status from each language's final `refreshXlf`:
 
+- The `refreshXlf` result includes `needsReviewCount` — use this value directly, do NOT re-derive it from other calls
 - Report per language: "X translations need review" or "All completed"
 - If any need review: "Some translations require review. Would you like to start the Review Workflow?" (use the [review-xlf-files](../review-xlf-files/SKILL.md) skill)
 - If all complete: "All translations completed with no items needing review"
