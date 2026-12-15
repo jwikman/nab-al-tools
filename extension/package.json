@@ -37,7 +37,7 @@
     "url": "https://github.com/jwikman/nab-al-tools/issues"
   },
   "engines": {
-    "vscode": "^1.102.0",
+    "vscode": "^1.145.0",
     "node": "^24.0.0"
   },
   "categories": [
@@ -1530,18 +1530,18 @@
         "path": "./assets/agents/NAB-XLF-Translator.agent.md"
       }
     ],
-    "chatInstructions": [
+    "chatSkills": [
       {
-        "path": "./assets/instructions/translation-workflow.instructions.md"
+        "path": "./assets/skills/xlf-tooling-fundamentals/SKILL.md"
       },
       {
-        "path": "./assets/instructions/review-translation-workflow.instructions.md"
+        "path": "./assets/skills/translate-xlf-files/SKILL.md"
       },
       {
-        "path": "./assets/instructions/glossary-management.instructions.md"
+        "path": "./assets/skills/review-xlf-files/SKILL.md"
       },
       {
-        "path": "./assets/instructions/xlf-translation-technical-rules.instructions.md"
+        "path": "./assets/skills/manage-glossary/SKILL.md"
       }
     ],
     "chatPromptFiles": [

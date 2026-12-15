@@ -1,19 +1,35 @@
 ---
-name: review-translation-workflow
-description: "Instructions for reviewing translations needing approval in XLF files using a structured workflow with LLM assistance"
+name: review-xlf-files
+description: "Review translations needing approval in Business Central AL XLF files using NAB AL Tools, presenting batches with glossary-aware suggestions for interactive approval. Use when asked to review translations, check needs-review-translation items, or approve pending XLF translations."
+argument-hint: "[language like Swedish or da-DK] [batch size] [file path]"
 ---
 
-# XLF Review Workflow
+# Review XLF Files
 
 Review workflow for translations in Business Central AL XLF files that need quality control.
 
-## Reading Tool Results
+## Prerequisite
 
-Tool results may be written to disk when they exceed ~8KB. When this happens:
+Read [xlf-tooling-fundamentals](../xlf-tooling-fundamentals/SKILL.md) completely before proceeding. It covers app discovery, language code derivation, translation tone, XLF handling rules, JSON parsing, and the mandatory technical preservation rules — all of which apply throughout this workflow.
 
-1. Use `read_file` with `startLine=1, endLine=2000` to read the full content
-2. If the file is larger than 2000 lines, continue with additional `read_file` calls using the next range
-3. Always read the complete tool result before processing — do not rely on truncated previews
+## Tool Availability
+
+Check that these NAB AL Tools language model tools are available before starting: `refreshXlf`, `getGlossaryTerms`, `getTranslatedTextsByState`, `saveTranslatedTexts`.
+
+- **Required tools available** → proceed with the workflow below.
+- **Required tools unavailable in a delegated worker** → report the gap to the caller (orchestrator) without delegating again.
+- **Required tools unavailable, but you can delegate to another agent** → see [Delegation](#delegation).
+- **Required tools unavailable and delegation isn't possible** → inform the user: "NAB AL Tools language model tools are not available in this environment, and this session cannot delegate to another agent. Install/enable the NAB AL Tools VS Code extension, or switch directly to the NAB-XLF-Translator agent (which has these tools built in), to use this skill."
+
+## Delegation
+
+When the required tools are unavailable in the current session but you can delegate work to another agent, delegate the whole request to the `NAB-XLF-Translator` agent, which is guaranteed to have these tools. Give it a self-contained instruction equivalent to:
+
+> Review translations needing approval for this request: `<restate the user's full request verbatim, including any language/file/batch-size arguments>`. Load and follow the review-xlf-files skill's workflow (batch review, interactive approval) as your own instructions.
+
+If delegation is denied or the worker reports the tools are still missing, report the gap to the user — do not retry delegation.
+
+---
 
 ## When to Use Review Workflow
 
@@ -34,8 +50,8 @@ Tool results may be written to disk when they exceed ~8KB. When this happens:
 ### 0. Initialize Review Session
 
 - **Sync**: `refreshXlf` to ensure current state
-- **Load glossary**: Follow Glossary Initialization from agent file
-- If coming from translation workflow, these are already loaded but safe to repeat
+- **Load glossary**: `getGlossaryTerms` for the target language (local glossary.tsv first, built-in BC glossary otherwise — see [xlf-tooling-fundamentals](../xlf-tooling-fundamentals/SKILL.md))
+- If coming from the translate-xlf-files workflow, these are already loaded but safe to repeat
 
 ### 1. Fetch Review Items
 
@@ -133,7 +149,7 @@ Review Session Complete:
 
 ### Technical Preservation
 
-Follow [xlf-translation-technical-rules.instructions.md](xlf-translation-technical-rules.instructions.md).
+Follow the mandatory rules in [xlf-tooling-fundamentals](../xlf-tooling-fundamentals/SKILL.md).
 
 ### Error Handling
 

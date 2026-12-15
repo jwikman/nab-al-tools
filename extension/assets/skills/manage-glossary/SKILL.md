@@ -1,19 +1,38 @@
 ---
-name: glossary-management
-description: "Instructions for managing Business Central AL glossary files - create, add languages, review, and validate terminology"
+name: manage-glossary
+description: "Create, extend, review, and validate Business Central AL glossary.tsv files that enforce consistent terminology across NAB AL Tools XLF translations. Use when asked to create a glossary, add a language column, review glossary terminology, or validate glossary structure."
+argument-hint: "[operation: create|add-language|review] [language code] [file path]"
 ---
 
-# Glossary Management Instructions
+# Manage Glossary
 
-Comprehensive instructions for managing Business Central AL glossary files using NAB AL Tools.
+Comprehensive workflow for managing Business Central AL glossary files using NAB AL Tools.
 
-## Reading Tool Results
+## Prerequisite
 
-Tool results may be written to disk when they exceed ~8KB. When this happens:
+Read [xlf-tooling-fundamentals](../xlf-tooling-fundamentals/SKILL.md) completely before proceeding. It covers app discovery, language code derivation, translation tone, XLF handling rules, JSON parsing, and the mandatory technical preservation rules — all of which apply throughout this workflow.
 
-1. Use `read_file` with `startLine=1, endLine=2000` to read the full content
-2. If the file is larger than 2000 lines, continue with additional `read_file` calls using the next range
-3. Always read the complete tool result before processing — do not rely on truncated previews
+## Tool Availability
+
+Most operations below read and write the local `glossary.tsv` file directly and need no NAB AL Tools at all — this includes Review Glossary (§3) and Validate Glossary Structure (§4) in full, and the TSV-only parts of Create (§1) and Add Language (§2). Proceed with those regardless of tool availability.
+
+NAB AL Tools are only needed for specific, mostly optional sub-steps: `refreshXlf`/`getTranslatedTextsMap`/`getTranslatedTextsByState` for extracting candidate terms from existing XLF translations, `getGlossaryTerms` for filtering against the built-in BC glossary, and `createLanguageXlf` for creating new language XLF files. Before using one of these for a specific sub-step:
+
+- **Available** → use it as described in that step.
+- **Unavailable in a delegated worker** → report the gap to the caller (orchestrator) without delegating again.
+- **Unavailable, but you can delegate to another agent** → see [Delegation](#delegation) for that sub-step only.
+- **Unavailable and delegation isn't possible, for an optional enhancement** (e.g., offering `createLanguageXlf`, or the "Optional: Populate" step) → skip it and tell the user what was skipped and why.
+- **Unavailable and delegation isn't possible, for the specific operation the user requested** (e.g., they asked to extract terms from existing XLF translations) → do not silently substitute a different approach. Tell the user the capability is unavailable in this session, suggest switching directly to the `NAB-XLF-Translator` agent (which has these tools built in), and ask how they'd like to proceed otherwise (e.g., a different seed-term option, or stop here).
+
+## Delegation
+
+When a specific sub-step needs a tool that isn't available in the current session but you can delegate work to another agent, delegate just that sub-step to the `NAB-XLF-Translator` agent, which is guaranteed to have these tools. Give it a self-contained instruction equivalent to:
+
+> Perform this part of a glossary operation: `<describe the specific sub-step, e.g. "extract glossary candidates from <xlfPath>">`. Return the result so I can continue the glossary operation.
+
+If delegation is denied or the worker reports the tool is still missing, treat it as unavailable and skip that sub-step as described above.
+
+---
 
 ## Overview
 
@@ -197,7 +216,3 @@ Offer automatic fixes, re-validate after applying.
 ## Tools
 
 - **getGlossaryTerms** — fetches glossary terms for a specific language, returns filtered subset, used automatically during XLF translation
-
----
-
-**Note**: Referenced by NAB-XLF-Translator agent via `manageGlossary.prompt.md`. Follow these guidelines for all glossary operations.

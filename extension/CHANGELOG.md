@@ -9,6 +9,10 @@ Check [Keep a Changelog](http://keepachangelog.com/) for recommendations on how 
 
 ## [1.51] - Pre-release
 
+- Added:
+  - Added support for [VS Code Agent Skills](https://code.visualstudio.com/docs/agent-customization/agent-skills) via the `chatSkills` contribution point. The NAB-XLF-Translator agent's workflows are now implemented as four skills — `xlf-tooling-fundamentals` (shared background knowledge), `translate-xlf-files`, `review-xlf-files`, and `manage-glossary` — which can be auto-discovered by Copilot based on your request or invoked directly as slash commands (e.g. `/translate-xlf-files`), in addition to the existing `translateXlfFiles`, `reviewXlfFiles`, and `manageGlossary` prompt files, which now simply invoke the corresponding skill.
+- Changed:
+  - Bumped the minimum required VS Code version (`engines.vscode`) from `^1.102.0` to `^1.145.0`, since the `chatSkills` contribution point requires a VS Code version supporting Agent Skills (stable/GA since VS Code 1.109).
 - Fixes:
   - Fixed `ThirdPartyNotices.txt` not being included in the published VSIX or the standalone `@nabsolutions/nab-al-tools-mcp` npm package, even though it was generated during packaging.
   - Fixed an issue where "NAB: Match Translations From Base Application" (and the `NAB.MatchBaseAppTranslation` setting) silently found no matches for `es-ES` target language files. The Base Application translation file for Spanish (Spain) is registered as `es-es_tradnl.json` rather than `es-es.json`, so the language-code-to-filename lookup now falls back to a registered/downloaded file whose name starts with `<languageCode>_` when no exact `<languageCode>.json` file exists. Fixes [issue 668](https://github.com/jwikman/nab-al-tools/issues/668). Thanks to [@rickblommetjes](https://github.com/rickblommetjes) for reporting this and suggesting the fix.
