@@ -503,6 +503,7 @@ Refreshes a XLF language file using a generated XLF file (g.xlf). This tool perf
 - Preserves existing translations while adding new translation units
 - Maintains the state of translated units
 - Sorts the file according to the g.xlf structure
+- Returns a JSON object summarizing the refresh, including `fileName`, `insertedTranslations`, `removedTranslations`, `updatedSources`, `updatedNotes`, `removedNotes`, `updatedMaxWidths`, `addedSuggestions`, `untranslatedCount` (texts still needing translation after the refresh), and `needsReviewCount` (texts flagged for review after the refresh)
 
 #### getTextsToTranslate
 
@@ -551,6 +552,7 @@ Writes translated texts to a specified XLF file. This tool enables efficient upd
 - Preservation of the XLIFF format integrity
 - Targeted updates to only specified translation units
 - Ability to set translation states ('needs-review-translation', 'translated', 'final', 'signed-off')
+- Returns a JSON object summarizing the save: `fileName`, `savedCount` (translation units explicitly saved from the input), `propagatedCount` (additional units automatically updated because they shared the same source text), and `targetLanguage`
 
 #### createLanguageXlf
 
@@ -560,6 +562,7 @@ Creates a new XLF file for a specified target language based on a generated XLF 
 - Optionally pre-populates with matching translations from Microsoft's base application
 - Supports any Business Central language code
 - Generated file follows standard XLIFF format and is ready for translation workflows
+- Returns a JSON object containing `numberOfMatches` (translations matched from the base app, if enabled) and `targetXlfFilepath` (path to the newly created XLF file)
 
 This tool takes a generated XLF file path, target language code, and optional base app matching settings to create a new XLF file ready for translation.
 
@@ -617,6 +620,7 @@ Opens and focuses a file in the VS Code editor. This tool provides navigation ca
 - Focuses existing tabs when the file is already open, or creates new tabs as needed
 - Handles both workspace-relative and absolute file paths
 - Returns clear error messages for non-existent files or workspace issues
+- Returns a JSON object on success: `success`, `filePath`, `wasAlreadyOpen`, and (when a line was provided) `line` and `column`
 
 **Parameters:**
 

@@ -5,12 +5,8 @@ import * as vscode from "vscode";
 import { RefreshXlfTool } from "../../ChatTools/RefreshXlfTool";
 import { xliffCache } from "../../Xliff/XLIFFCache";
 
-const testResourcesPath = "../../../src/test/resources/";
-const tempFolderPath = path.resolve(
-  __dirname,
-  testResourcesPath,
-  "temp/ChatTools"
-);
+const testAppTranslationsPath = "../../../../test-app/Xliff-test/Translations/";
+const tempFolderPath = path.resolve(__dirname, testAppTranslationsPath);
 
 let fileNumber = 0;
 const tempFiles: string[] = [];
@@ -100,7 +96,27 @@ suite("RefreshXlfTool", function () {
     const content = result.content[0] as vscode.LanguageModelTextPart;
 
     assert.ok(typeof content.value === "string", "Expected string result");
-    assert.ok(content.value.length > 0, "Expected non-empty result message");
+    const parsed = JSON.parse(content.value);
+    assert.strictEqual(
+      parsed.insertedTranslations,
+      1,
+      "Expected one inserted translation"
+    );
+    assert.strictEqual(
+      typeof parsed.untranslatedCount,
+      "number",
+      "Expected untranslatedCount to be present as a number"
+    );
+    assert.strictEqual(
+      typeof parsed.needsReviewCount,
+      "number",
+      "Expected needsReviewCount to be present as a number"
+    );
+    assert.strictEqual(
+      parsed.fileName,
+      path.basename(targetXlfPath),
+      "Expected fileName to match the target XLF file"
+    );
   });
 
   test("should handle cancellation token", async function () {
@@ -300,6 +316,17 @@ suite("RefreshXlfTool", function () {
     assert.ok(
       typeof content.value === "string",
       "Expected string result for identical files"
+    );
+    const parsed = JSON.parse(content.value);
+    assert.strictEqual(
+      parsed.insertedTranslations,
+      0,
+      "Expected no inserted translations for identical files"
+    );
+    assert.strictEqual(
+      parsed.untranslatedCount,
+      0,
+      "Expected no untranslated texts for identical files"
     );
   });
 });

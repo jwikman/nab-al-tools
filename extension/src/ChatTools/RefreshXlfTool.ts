@@ -43,7 +43,7 @@ export class RefreshXlfTool
       // Use telemetry data from core
       Telemetry.trackEvent("RefreshXlfTool", result.telemetry);
       return new vscode.LanguageModelToolResult([
-        new vscode.LanguageModelTextPart(result.data),
+        new vscode.LanguageModelTextPart(JSON.stringify(result.data)),
       ]);
     } catch (error) {
       const errorMessage =

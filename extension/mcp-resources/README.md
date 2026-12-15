@@ -176,6 +176,23 @@ Synchronizes XLF translation files with the latest generated XLF from AL compila
 }
 ```
 
+Returns a JSON object summarizing the refresh:
+
+```typescript
+{
+  "fileName": "MyApp.sv-SE.xlf",
+  "insertedTranslations": 2,
+  "removedTranslations": 0,
+  "updatedSources": 0,
+  "updatedNotes": 1,
+  "removedNotes": 0,
+  "updatedMaxWidths": 0,
+  "addedSuggestions": 1,
+  "untranslatedCount": 2,
+  "needsReviewCount": 0
+}
+```
+
 #### `saveTranslatedTexts`
 
 Saves translated texts to an XLF file with batch support.
@@ -191,6 +208,17 @@ Saves translated texts to an XLF file with batch support.
     }
   ],
   "appFolderPath": "/path/to/app" // Optional, falls back to the last 'initialize' call
+}
+```
+
+Returns a JSON object summarizing the save:
+
+```typescript
+{
+  "fileName": "MyApp.sv-SE.xlf",
+  "savedCount": 1,
+  "propagatedCount": 0,
+  "targetLanguage": "sv-SE"
 }
 ```
 
@@ -288,6 +316,15 @@ Creates new XLF files for additional languages with optional base app matching.
   "targetLanguageCode": "da-DK",
   "matchBaseAppTranslation": true,
   "appFolderPath": "/path/to/app" // Optional, falls back to the last 'initialize' call
+}
+```
+
+Returns a JSON object:
+
+```typescript
+{
+  "numberOfMatches": 42,
+  "targetXlfFilepath": "/path/to/app/Translations/MyApp.da-DK.xlf"
 }
 ```
 

@@ -3,7 +3,7 @@ import * as path from "path";
 import * as fs from "graceful-fs";
 import * as assert from "assert";
 import { SaveTranslatedTextsTool } from "../../ChatTools/SaveTranslatedTextsTool";
-import { Xliff } from "../../Xliff/XLIFFDocument";
+import { Xliff, TargetState } from "../../Xliff/XLIFFDocument";
 import * as SettingsLoader from "../../Settings/SettingsLoader";
 import { LanguageFunctionsSettings } from "../../Settings/LanguageFunctionsSettings";
 import { xliffCache } from "../../Xliff/XLIFFCache";
@@ -79,10 +79,14 @@ suite("SaveTranslatedTextsTool", function () {
     };
 
     const result = await tool.invoke(options, token);
+    const parsedResult = JSON.parse(
+      (result.content as { value: string }[])[0].value
+    );
+    assert.strictEqual(parsedResult.savedCount, 2, "Unexpected savedCount");
     assert.strictEqual(
-      (result.content as { value: string }[])[0].value,
-      "2 translations saved successfully.",
-      "Unexpected result message"
+      parsedResult.propagatedCount,
+      0,
+      "Unexpected propagatedCount"
     );
 
     // Verify the file content was updated correctly
@@ -155,10 +159,14 @@ suite("SaveTranslatedTextsTool", function () {
     };
 
     const result = await tool.invoke(options, token);
+    const parsedResult = JSON.parse(
+      (result.content as { value: string }[])[0].value
+    );
+    assert.strictEqual(parsedResult.savedCount, 1, "Unexpected savedCount");
     assert.strictEqual(
-      (result.content as { value: string }[])[0].value,
-      "1 translation saved successfully.",
-      "Unexpected result message"
+      parsedResult.propagatedCount,
+      0,
+      "Unexpected propagatedCount"
     );
 
     // Verify the file content was updated correctly with Translation Token
@@ -219,10 +227,14 @@ suite("SaveTranslatedTextsTool", function () {
     };
 
     const result = await tool.invoke(options, token);
+    const parsedResult = JSON.parse(
+      (result.content as { value: string }[])[0].value
+    );
+    assert.strictEqual(parsedResult.savedCount, 1, "Unexpected savedCount");
     assert.strictEqual(
-      (result.content as { value: string }[])[0].value,
-      "1 translation saved successfully.",
-      "Unexpected result message"
+      parsedResult.propagatedCount,
+      0,
+      "Unexpected propagatedCount"
     );
 
     // Verify the file content was updated correctly with state attribute
@@ -284,10 +296,14 @@ suite("SaveTranslatedTextsTool", function () {
     };
 
     const result = await tool.invoke(options, token);
+    const parsedResult = JSON.parse(
+      (result.content as { value: string }[])[0].value
+    );
+    assert.strictEqual(parsedResult.savedCount, 1, "Unexpected savedCount");
     assert.strictEqual(
-      (result.content as { value: string }[])[0].value,
-      "1 translation saved successfully.",
-      "Unexpected result message"
+      parsedResult.propagatedCount,
+      0,
+      "Unexpected propagatedCount"
     );
 
     // Verify the file content was updated correctly with state attribute
@@ -502,10 +518,14 @@ suite("SaveTranslatedTextsTool", function () {
     };
 
     const result = await tool.invoke(options, token);
+    const parsedResult = JSON.parse(
+      (result.content as { value: string }[])[0].value
+    );
+    assert.strictEqual(parsedResult.savedCount, 1, "Unexpected savedCount");
     assert.strictEqual(
-      (result.content as { value: string }[])[0].value,
-      "3 translations saved successfully.",
-      "Should have saved 3 translations (1 explicit + 2 propagated)"
+      parsedResult.propagatedCount,
+      2,
+      "Unexpected propagatedCount (should have 2 propagated)"
     );
 
     const xlfDoc = Xliff.fromFileSync(tempXlfPath);
@@ -596,10 +616,14 @@ suite("SaveTranslatedTextsTool", function () {
     };
 
     const result = await tool.invoke(options, token);
+    const parsedResult = JSON.parse(
+      (result.content as { value: string }[])[0].value
+    );
+    assert.strictEqual(parsedResult.savedCount, 1, "Unexpected savedCount");
     assert.strictEqual(
-      (result.content as { value: string }[])[0].value,
-      "2 translations saved successfully.",
-      "Should have saved 2 translations"
+      parsedResult.propagatedCount,
+      1,
+      "Unexpected propagatedCount"
     );
 
     const xlfDoc = Xliff.fromFileSync(tempXlfPath);
@@ -679,10 +703,14 @@ suite("SaveTranslatedTextsTool", function () {
     };
 
     const result = await tool.invoke(options, token);
+    const parsedResult = JSON.parse(
+      (result.content as { value: string }[])[0].value
+    );
+    assert.strictEqual(parsedResult.savedCount, 1, "Unexpected savedCount");
     assert.strictEqual(
-      (result.content as { value: string }[])[0].value,
-      "3 translations saved successfully.",
-      "Should have saved 3 translations"
+      parsedResult.propagatedCount,
+      2,
+      "Unexpected propagatedCount"
     );
 
     const xlfDoc = Xliff.fromFileSync(tempXlfPath);
@@ -754,10 +782,14 @@ suite("SaveTranslatedTextsTool", function () {
     };
 
     const result = await tool.invoke(options, token);
+    const parsedResult = JSON.parse(
+      (result.content as { value: string }[])[0].value
+    );
+    assert.strictEqual(parsedResult.savedCount, 1, "Unexpected savedCount");
     assert.strictEqual(
-      (result.content as { value: string }[])[0].value,
-      "2 translations saved successfully.",
-      "Should have saved 2 translations (1 explicit + 1 propagated)"
+      parsedResult.propagatedCount,
+      1,
+      "Unexpected propagatedCount (1 explicit + 1 propagated)"
     );
 
     const xlfDoc = Xliff.fromFileSync(tempXlfPath);
@@ -843,10 +875,14 @@ suite("SaveTranslatedTextsTool", function () {
     };
 
     const result = await tool.invoke(options, token);
+    const parsedResult = JSON.parse(
+      (result.content as { value: string }[])[0].value
+    );
+    assert.strictEqual(parsedResult.savedCount, 1, "Unexpected savedCount");
     assert.strictEqual(
-      (result.content as { value: string }[])[0].value,
-      "1 translation saved successfully.",
-      "Should have saved only 1 translation (no propagation to needs-review states)"
+      parsedResult.propagatedCount,
+      0,
+      "Unexpected propagatedCount (no propagation to needs-review states)"
     );
 
     const xlfDoc = Xliff.fromFileSync(tempXlfPath);
@@ -936,9 +972,13 @@ suite("SaveTranslatedTextsTool", function () {
     };
 
     const result = await tool.invoke(options, token);
+    const parsedResult = JSON.parse(
+      (result.content as { value: string }[])[0].value
+    );
+    assert.strictEqual(parsedResult.savedCount, 1, "Unexpected savedCount");
     assert.strictEqual(
-      (result.content as { value: string }[])[0].value,
-      "1 translation saved successfully.",
+      parsedResult.propagatedCount,
+      0,
       "Should only propagate to NOT TRANSLATED, not to REVIEW or SUGGESTION"
     );
 
@@ -1039,9 +1079,13 @@ suite("SaveTranslatedTextsTool", function () {
     };
 
     const result = await tool.invoke(options, token);
+    const parsedResult = JSON.parse(
+      (result.content as { value: string }[])[0].value
+    );
+    assert.strictEqual(parsedResult.savedCount, 1, "Unexpected savedCount");
     assert.strictEqual(
-      (result.content as { value: string }[])[0].value,
-      "2 translations saved successfully.",
+      parsedResult.propagatedCount,
+      1,
       "Should only propagate to exact matches"
     );
 
@@ -1057,6 +1101,195 @@ suite("SaveTranslatedTextsTool", function () {
       xlfDoc.transunit[3].target.textContent,
       "",
       "Code Number should not be translated"
+    );
+  });
+
+  test("should not double-count propagation when both matching units are explicitly submitted", async function () {
+    const tempXlfPath = getTestXliff(`<?xml version="1.0" encoding="utf-8"?>
+<xliff version="1.2" xmlns="urn:oasis:names:tc:xliff:document:1.2" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="urn:oasis:names:tc:xliff:document:1.2 xliff-core-1.2-transitional.xsd">
+  <file datatype="xml" source-language="en-US" target-language="sv-SE" original="Al">
+    <body>
+      <group id="body">
+        <trans-unit id="ID1" translate="yes" xml:space="preserve">
+          <source>Code</source>
+          <target>[NAB: NOT TRANSLATED]</target>
+        </trans-unit>
+        <trans-unit id="ID2" translate="yes" xml:space="preserve">
+          <source>Code</source>
+          <target>[NAB: NOT TRANSLATED]</target>
+        </trans-unit>
+      </group>
+    </body>
+  </file>
+</xliff>
+`);
+
+    const languageFunctionSettings = new LanguageFunctionsSettings(
+      SettingsLoader.getSettings()
+    );
+    languageFunctionSettings.useTargetStates = false;
+    languageFunctionSettings.autoAcceptSuggestions = true;
+
+    const tool = new SaveTranslatedTextsTool();
+    tool.languageFunctionsSettings = languageFunctionSettings;
+    const token = new vscode.CancellationTokenSource().token;
+
+    // Both ID1 and ID2 share the same source and are both explicitly submitted
+    // in the same batch - ID2 must not also be counted as propagated.
+    const translations = [
+      { id: "ID1", targetText: "Kod" },
+      { id: "ID2", targetText: "Kod" },
+    ];
+
+    const options = {
+      input: {
+        filePath: tempXlfPath,
+        translations: translations,
+      },
+      toolInvocationToken: undefined,
+    };
+
+    const result = await tool.invoke(options, token);
+    const parsedResult = JSON.parse(
+      (result.content as { value: string }[])[0].value
+    );
+    assert.strictEqual(
+      parsedResult.savedCount,
+      2,
+      "Both explicitly submitted units should count as saved"
+    );
+    assert.strictEqual(
+      parsedResult.propagatedCount,
+      0,
+      "Units already explicitly submitted must not also be counted as propagated"
+    );
+
+    const xlfDoc = Xliff.fromFileSync(tempXlfPath);
+    assert.strictEqual(xlfDoc.transunit[0].target.textContent, "Kod");
+    assert.strictEqual(xlfDoc.transunit[1].target.textContent, "Kod");
+  });
+
+  test("should count a repeatedly-propagated unit only once when SetExactMatchToState loops its state back to eligible", async function () {
+    const tempXlfPath = getTestXliff(`<?xml version="1.0" encoding="utf-8"?>
+<xliff version="1.2" xmlns="urn:oasis:names:tc:xliff:document:1.2" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="urn:oasis:names:tc:xliff:document:1.2 xliff-core-1.2-transitional.xsd">
+  <file datatype="xml" source-language="en-US" target-language="sv-SE" original="Al">
+    <body>
+      <group id="body">
+        <trans-unit id="ID1" translate="yes" xml:space="preserve">
+          <source>Code</source>
+          <target state="needs-translation"></target>
+        </trans-unit>
+        <trans-unit id="ID2" translate="yes" xml:space="preserve">
+          <source>Code</source>
+          <target state="needs-translation"></target>
+        </trans-unit>
+        <trans-unit id="ID3" translate="yes" xml:space="preserve">
+          <source>Code</source>
+          <target state="needs-translation"></target>
+        </trans-unit>
+      </group>
+    </body>
+  </file>
+</xliff>
+`);
+
+    const languageFunctionSettings = new LanguageFunctionsSettings(
+      SettingsLoader.getSettings()
+    );
+    languageFunctionSettings.useTargetStates = true;
+    // SetExactMatchToState="needs-translation" loops a propagated unit's state
+    // right back to a state that is itself eligible for propagation.
+    languageFunctionSettings.setExactMatchToState =
+      TargetState.needsTranslation;
+
+    const tool = new SaveTranslatedTextsTool();
+    tool.languageFunctionsSettings = languageFunctionSettings;
+    const token = new vscode.CancellationTokenSource().token;
+
+    // ID1 and ID2 are both explicitly submitted; ID3 is not submitted and is
+    // the only unit that should be counted as propagated - even though it
+    // remains "needs-translation"-eligible after ID1's propagation and so
+    // matches again when ID2 is processed.
+    const translations = [
+      { id: "ID1", targetText: "Kod1" },
+      { id: "ID2", targetText: "Kod2" },
+    ];
+
+    const options = {
+      input: {
+        filePath: tempXlfPath,
+        translations: translations,
+      },
+      toolInvocationToken: undefined,
+    };
+
+    const result = await tool.invoke(options, token);
+    const parsedResult = JSON.parse(
+      (result.content as { value: string }[])[0].value
+    );
+    assert.strictEqual(
+      parsedResult.savedCount,
+      2,
+      "Both explicitly submitted units should count as saved"
+    );
+    assert.strictEqual(
+      parsedResult.propagatedCount,
+      1,
+      "ID3 is the only additional unit affected and must only be counted once"
+    );
+  });
+
+  test("should return full result shape and skip writing the file when translations is empty", async function () {
+    const originalContent = `<?xml version="1.0" encoding="utf-8"?>
+<xliff version="1.2" xmlns="urn:oasis:names:tc:xliff:document:1.2" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="urn:oasis:names:tc:xliff:document:1.2 xliff-core-1.2-transitional.xsd">
+  <file datatype="xml" source-language="en-US" target-language="sv-SE" original="Al">
+    <body>
+      <group id="body">
+        <trans-unit id="ID1" translate="yes" xml:space="preserve">
+          <source>Code</source>
+          <target>[NAB: NOT TRANSLATED]</target>
+        </trans-unit>
+      </group>
+    </body>
+  </file>
+</xliff>
+`;
+    const tempXlfPath = getTestXliff(originalContent);
+
+    const tool = new SaveTranslatedTextsTool();
+    const token = new vscode.CancellationTokenSource().token;
+
+    const options = {
+      input: {
+        filePath: tempXlfPath,
+        translations: [],
+      },
+      toolInvocationToken: undefined,
+    };
+
+    const result = await tool.invoke(options, token);
+    const parsedResult = JSON.parse(
+      (result.content as { value: string }[])[0].value
+    );
+    assert.strictEqual(parsedResult.savedCount, 0, "Unexpected savedCount");
+    assert.strictEqual(
+      parsedResult.propagatedCount,
+      0,
+      "Unexpected propagatedCount"
+    );
+    assert.strictEqual(
+      parsedResult.targetLanguage,
+      "sv-SE",
+      "Expected targetLanguage to always be present in the result, even when no translations were submitted"
+    );
+
+    const rawFileContentAfter = fs.readFileSync(tempXlfPath, {
+      encoding: "utf-8",
+    });
+    assert.strictEqual(
+      rawFileContentAfter,
+      originalContent,
+      "File should not be rewritten when no translations are submitted"
     );
   });
 

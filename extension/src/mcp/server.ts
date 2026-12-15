@@ -408,7 +408,7 @@ server.registerTool(
   "refreshXlf",
   {
     description:
-      "This tool refreshes and synchronizes a XLF language file using the generated XLF file for the app. It should be called before starting the translation process to ensure the XLF file is up-to-date with the latest AL code changes, and again after all translations have been completed to ensure everything is handled and finalized. The tool synchronizes the target XLF file with the latest changes from the generated file by preserving existing translations while adding new translation units from the generated file. It maintains the state of translated units and sorts the file according to the g.xlf structure. This synchronization process ensures that the translation file stays up-to-date with the latest AL code changes without losing existing translation work. By default, the app is the one from the last 'initialize' call; pass 'appFolderPath' to target a specific app instead (REQUIRED when multiple agents/processes share this MCP server and work on different app folders in parallel, to avoid refreshing against another app's generated XLF file).",
+      "This tool refreshes and synchronizes a XLF language file using the generated XLF file for the app. It should be called before starting the translation process to ensure the XLF file is up-to-date with the latest AL code changes, and again after all translations have been completed to ensure everything is handled and finalized. The tool synchronizes the target XLF file with the latest changes from the generated file by preserving existing translations while adding new translation units from the generated file. It maintains the state of translated units and sorts the file according to the g.xlf structure. This synchronization process ensures that the translation file stays up-to-date with the latest AL code changes without losing existing translation work. By default, the app is the one from the last 'initialize' call; pass 'appFolderPath' to target a specific app instead (REQUIRED when multiple agents/processes share this MCP server and work on different app folders in parallel, to avoid refreshing against another app's generated XLF file). Returns a JSON object summarizing the refresh: fileName, insertedTranslations, removedTranslations, updatedSources, updatedNotes, removedNotes, updatedMaxWidths, addedSuggestions, untranslatedCount (number of texts still needing translation after the refresh), and needsReviewCount (number of texts flagged for review).",
     inputSchema: refreshXlfSchema.shape,
     annotations: {
       title: "Refresh XLF Translation File",
@@ -449,7 +449,7 @@ server.registerTool(
         content: [
           {
             type: "text",
-            text: result.data,
+            text: JSON.stringify(result.data, null, 2),
           },
         ],
       };
@@ -650,7 +650,7 @@ server.registerTool(
   "saveTranslatedTexts",
   {
     description:
-      "This tool writes translated texts to a specified XLF file using settings for the app. It accepts an array of translation objects, each containing a unique identifier and the translated text to be saved. For optimal performance, submit multiple translations in a single batch rather than making individual calls. This tool enables efficient updating of XLF files with new or revised translations, maintaining the integrity of the XLIFF format while updating only the specified translation units. By default, settings are taken from the last 'initialize' call; pass 'appFolderPath' to target a specific app instead (REQUIRED when multiple agents/processes share this MCP server and work on different app folders in parallel, to avoid using another app's settings).",
+      "This tool writes translated texts to a specified XLF file using settings for the app. It accepts an array of translation objects, each containing a unique identifier and the translated text to be saved. For optimal performance, submit multiple translations in a single batch rather than making individual calls. This tool enables efficient updating of XLF files with new or revised translations, maintaining the integrity of the XLIFF format while updating only the specified translation units. By default, settings are taken from the last 'initialize' call; pass 'appFolderPath' to target a specific app instead (REQUIRED when multiple agents/processes share this MCP server and work on different app folders in parallel, to avoid using another app's settings). Returns a JSON object summarizing the save: fileName, savedCount (number of translation units explicitly saved from the 'translations' input), propagatedCount (number of additional units automatically updated because they shared the same source text), and targetLanguage.",
     inputSchema: saveTranslatedTextsSchema.shape,
     annotations: {
       title: "Save Translated Texts",
@@ -671,19 +671,6 @@ server.registerTool(
         workspaceFilePath,
       } = parsed;
 
-      // Handle case where translations is undefined or empty
-      if (!translations || translations.length === 0) {
-        return {
-          content: [
-            {
-              type: "text",
-              text:
-                "No translations provided. No translations have been saved.",
-            },
-          ],
-        };
-      }
-
       let settings: Settings;
       if (appFolderPath) {
         settings = resolveAppContextFromFolder(appFolderPath, workspaceFilePath)
@@ -693,9 +680,11 @@ server.registerTool(
         settings = globalSettings;
       }
 
+      // translations is optional/may be empty (min: 0); saveTranslatedTextsCore
+      // handles an empty array as a no-op (returns zero counts, skips writing).
       const result = saveTranslatedTextsCore(
         filePath,
-        translations as ITranslationToSave[],
+        (translations ?? []) as ITranslationToSave[],
         settings
       );
 
@@ -703,7 +692,7 @@ server.registerTool(
         content: [
           {
             type: "text",
-            text: result.data,
+            text: JSON.stringify(result.data, null, 2),
           },
         ],
       };
@@ -718,7 +707,7 @@ server.registerTool(
   "createLanguageXlf",
   {
     description:
-      "This tool creates a new XLF file for a specified target language based on the app's generated XLF file. The tool creates a new XLF file ready for translation, optionally pre-populated with matching translations from Microsoft's base application. This streamlines the localization workflow by providing a foundation for translating AL extensions to new languages. By default, the app is the one from the last 'initialize' call; pass 'appFolderPath' to target a specific app instead (REQUIRED when multiple agents/processes share this MCP server and work on different app folders in parallel, to avoid creating the file against another app's generated XLF file).",
+      "This tool creates a new XLF file for a specified target language based on the app's generated XLF file. The tool creates a new XLF file ready for translation, optionally pre-populated with matching translations from Microsoft's base application. This streamlines the localization workflow by providing a foundation for translating AL extensions to new languages. By default, the app is the one from the last 'initialize' call; pass 'appFolderPath' to target a specific app instead (REQUIRED when multiple agents/processes share this MCP server and work on different app folders in parallel, to avoid creating the file against another app's generated XLF file). Returns a JSON object containing numberOfMatches (number of translations matched from the base app, if enabled) and targetXlfFilepath (path to the newly created XLF file).",
     inputSchema: createLanguageXlfSchema.shape,
     annotations: {
       title: "Create Target Language XLF File",
@@ -768,7 +757,7 @@ server.registerTool(
         content: [
           {
             type: "text",
-            text: `Successfully created XLF file: "${result.data.targetXlfFilepath}" with ${result.data.numberOfMatches} matches.`,
+            text: JSON.stringify(result.data, null, 2),
           },
         ],
       };

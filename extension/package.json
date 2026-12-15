@@ -1017,7 +1017,7 @@
       {
         "name": "refreshXlf",
         "displayName": "Refresh an XLF file from a generated XLF file",
-        "modelDescription": "This tool refreshes and synchronizes a XLF language file using the generated XLF file. It takes two parameters: the path to the generated XLF file (named <appname>.g.xlf) and the path to the target XLF file to be refreshed. The tool synchronizes the target XLF file with the latest changes from the generated file by preserving existing translations while adding new translation units from the generated file. It maintains the state of translated units and sorts the file according to the g.xlf structure. This synchronization process ensures that the translation file stays up-to-date with the latest AL code changes without losing existing translation work.",
+        "modelDescription": "This tool refreshes and synchronizes a XLF language file using the generated XLF file. It takes two parameters: the path to the generated XLF file (named <appname>.g.xlf) and the path to the target XLF file to be refreshed. The tool synchronizes the target XLF file with the latest changes from the generated file by preserving existing translations while adding new translation units from the generated file. It maintains the state of translated units and sorts the file according to the g.xlf structure. This synchronization process ensures that the translation file stays up-to-date with the latest AL code changes without losing existing translation work. Returns a JSON object summarizing the refresh: fileName, insertedTranslations, removedTranslations, updatedSources, updatedNotes, removedNotes, updatedMaxWidths, addedSuggestions, untranslatedCount (number of texts still needing translation after the refresh), and needsReviewCount (number of texts flagged for review).",
         "tags": [
           "xliff",
           "translation",
@@ -1263,7 +1263,7 @@
       {
         "name": "saveTranslatedTexts",
         "displayName": "Save Translation to an XLF file",
-        "modelDescription": "This tool writes translated texts to a specified XLF file. It accepts an array of translation objects, each containing a unique identifier and the translated text to be saved. For optimal performance, submit multiple translations in a single batch rather than making individual calls. This tool enables efficient updating of XLF files with new or revised translations, maintaining the integrity of the XLIFF format while updating only the specified translation units.",
+        "modelDescription": "This tool writes translated texts to a specified XLF file. It accepts an array of translation objects, each containing a unique identifier and the translated text to be saved. For optimal performance, submit multiple translations in a single batch rather than making individual calls. This tool enables efficient updating of XLF files with new or revised translations, maintaining the integrity of the XLIFF format while updating only the specified translation units. Returns a JSON object summarizing the save: fileName, savedCount (number of translation units explicitly saved from the 'translations' input), propagatedCount (number of additional units automatically updated because they shared the same source text), and targetLanguage.",
         "tags": [
           "xliff",
           "translation",
@@ -1324,7 +1324,7 @@
       {
         "name": "createLanguageXlf",
         "displayName": "Create Target Language XLF File",
-        "modelDescription": "This tool creates a new XLF file for a specified target language based on a generated XLF file. It takes a generated XLF file path (*.g.xlf), a target language code, and optional parameters to match translations from the base app. The tool creates a new XLF file ready for translation, optionally pre-populated with matching translations from Microsoft's base application. This streamlines the localization workflow by providing a foundation for translating AL extensions to new languages.",
+        "modelDescription": "This tool creates a new XLF file for a specified target language based on a generated XLF file. It takes a generated XLF file path (*.g.xlf), a target language code, and optional parameters to match translations from the base app. The tool creates a new XLF file ready for translation, optionally pre-populated with matching translations from Microsoft's base application. This streamlines the localization workflow by providing a foundation for translating AL extensions to new languages. Returns a JSON object containing numberOfMatches (number of translations matched from the base app, if enabled) and targetXlfFilepath (path to the newly created XLF file).",
         "tags": [
           "xliff",
           "translation",
@@ -1492,7 +1492,7 @@
       {
         "name": "openFile",
         "displayName": "Open and Focus File in Editor",
-        "modelDescription": "Opens and focuses a file in VS Code editor with optional cursor positioning. Accepts a file path (absolute or relative to workspace) or a URI with a non-file scheme (e.g. al-preview://). Relative and absolute paths are validated on the filesystem; non-file URIs are passed directly to the VS Code document provider. Optional line number and column number supported. CRITICAL: Many AL extension tools (al_build, al_buildall, al_package, al_publish, al_downloadsymbols) require the target file to be focused first - always call this tool before invoking any of these AL operations if the file isn't currently active.",
+        "modelDescription": "Opens and focuses a file in VS Code editor with optional cursor positioning. Accepts a file path (absolute or relative to workspace) or a URI with a non-file scheme (e.g. al-preview://). Relative and absolute paths are validated on the filesystem; non-file URIs are passed directly to the VS Code document provider. Optional line number and column number supported. CRITICAL: Many AL extension tools (al_build, al_buildall, al_package, al_publish, al_downloadsymbols) require the target file to be focused first - always call this tool before invoking any of these AL operations if the file isn't currently active. Returns a JSON object containing success, filePath, wasAlreadyOpen, and (when a line was provided) line and column.",
         "tags": [
           "file",
           "editor",

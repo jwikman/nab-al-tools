@@ -137,6 +137,19 @@ The server is also bundled with the NAB AL Tools VS Code extension and can be ru
 - `appFolderPath` (optional): Absolute path to the AL app folder. When provided, settings and the generated `.g.xlf` file are resolved fresh from this folder instead of the app from the last `initialize` call, and `initialize` does not need to have been called first. **Required** when multiple agents/processes share this MCP server and work on different app folders in parallel.
 - `workspaceFilePath` (optional): Path to a `.code-workspace` file for additional settings, used together with `appFolderPath`. **Never inherited** from a prior `initialize` call, even for the same app folder - pass it explicitly here whenever workspace-file settings matter for this call.
 
+**Returns**: JSON object summarizing the refresh:
+
+- `fileName`: Name of the refreshed target XLF file
+- `insertedTranslations`: Number of new translation units inserted from the generated XLF file
+- `removedTranslations`: Number of translation units removed (no longer present in the generated XLF file)
+- `updatedSources`: Number of source texts updated to match the generated XLF file
+- `updatedNotes`: Number of notes updated (e.g. developer or Xliff Generator notes)
+- `removedNotes`: Number of notes removed
+- `updatedMaxWidths`: Number of `maxwidth` attributes updated
+- `addedSuggestions`: Number of translation suggestions added from matching
+- `untranslatedCount`: Number of texts still needing translation after the refresh
+- `needsReviewCount`: Number of texts flagged for review after the refresh
+
 **Example**:
 
 ```json
@@ -246,6 +259,13 @@ The server is also bundled with the NAB AL Tools VS Code extension and can be ru
   - `targetState` (optional): State to set ("needs-review-translation", "translated", "final", "signed-off")
 - `appFolderPath` (optional): Absolute path to the AL app folder. When provided, settings are resolved fresh from this folder instead of the app from the last `initialize` call, and `initialize` does not need to have been called first. **Required** when multiple agents/processes share this MCP server and work on different app folders in parallel.
 - `workspaceFilePath` (optional): Path to a `.code-workspace` file for additional settings, used together with `appFolderPath`. **Never inherited** from a prior `initialize` call, even for the same app folder - pass it explicitly here whenever workspace-file settings matter for this call.
+
+**Returns**: JSON object summarizing the save:
+
+- `fileName`: Name of the XLF file translations were saved to
+- `savedCount`: Number of translation units explicitly saved from the `translations` input
+- `propagatedCount`: Number of additional units automatically updated because they shared the same source text
+- `targetLanguage`: Target language of the XLF file
 
 ### 6. createLanguageXlf
 

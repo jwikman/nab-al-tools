@@ -1,4 +1,5 @@
 import * as fs from "graceful-fs";
+import * as path from "path";
 import {
   Xliff,
   TargetState,
@@ -177,12 +178,19 @@ export function getTextsToTranslateCore(
 /**
  * Core logic for saving translated texts to XLF file
  */
+export interface ISaveTranslatedTextsResult {
+  fileName: string;
+  savedCount: number;
+  propagatedCount: number;
+  targetLanguage: string;
+}
+
 export function saveTranslatedTextsCore(
   filePath: string,
   translations: ITranslationToSave[],
   settings: Settings,
   _languageFunctionsSettings?: LanguageFunctionsSettings
-): ICoreResult<string> {
+): ICoreResult<ISaveTranslatedTextsResult> {
   // Validation
   if (!filePath) {
     throw new Error(
@@ -205,7 +213,19 @@ export function saveTranslatedTextsCore(
   const languageFunctionsSettings =
     _languageFunctionsSettings ?? new LanguageFunctionsSettings(settings);
 
-  let translatedCount = 0;
+  // Translation units explicitly submitted in this batch are saved via their own
+  // iteration below, not via propagation - exclude them so propagatedCount isn't
+  // double-counted when two submitted units share the same source text.
+  const explicitlySubmittedIds = new Set(translations.map((t) => t.id));
+
+  // Track distinct propagated unit IDs (not a running counter): when
+  // NAB.SetExactMatchToState loops a propagated unit's state back to
+  // "needs-translation"/"new", that same unit can become an eligible
+  // propagation match again for a later translation in this batch. A Set
+  // ensures each physical unit is only ever counted once.
+  const propagatedIds = new Set<string>();
+
+  let savedCount = 0;
   for (const translation of translations) {
     const tu = xliffDoc.transunit.find((tu) => tu.id === translation.id);
     if (tu) {
@@ -217,7 +237,7 @@ export function saveTranslatedTextsCore(
       }
       tu.target.textContent = translation.targetText;
 
-      translatedCount++;
+      savedCount++;
 
       // Determine if this translation should be propagated to other units with the same source
       // Propagate for: undefined, translated, final, signed-off (but not needs-review-translation)
@@ -258,7 +278,11 @@ export function saveTranslatedTextsCore(
       // If targetState is "translated", "final", "signed-off" or undefined, update all other transUnits with the same source
       if (shouldPropagate) {
         const matchingUnits = xliffDoc.transunit.filter((otherTu) => {
-          if (otherTu.id === tu.id || otherTu.source !== sourceText) {
+          if (
+            otherTu.id === tu.id ||
+            otherTu.source !== sourceText ||
+            explicitlySubmittedIds.has(otherTu.id)
+          ) {
             return false;
           }
 
@@ -319,7 +343,7 @@ export function saveTranslatedTextsCore(
             }
           }
 
-          translatedCount++;
+          propagatedIds.add(matchingTu.id);
         }
       }
     } else {
@@ -327,36 +351,51 @@ export function saveTranslatedTextsCore(
     }
   }
 
-  xliffDoc.toFileSync(
-    filePath,
-    languageFunctionsSettings.replaceSelfClosingXlfTags,
-    languageFunctionsSettings.formatXml,
-    languageFunctionsSettings.searchReplaceBeforeSaveXliff,
-    "UTF8"
-  );
+  const propagatedCount = propagatedIds.size;
 
-  const pluralize = (text: string, count: number): string => {
-    if (count === 1) {
-      return text;
-    }
-    return `${text}s`; // Simple pluralization
+  // Skip writing the file when nothing was submitted - avoids an unnecessary
+  // re-serialization (and potential reformatting) of an unmodified document.
+  if (translations.length > 0) {
+    xliffDoc.toFileSync(
+      filePath,
+      languageFunctionsSettings.replaceSelfClosingXlfTags,
+      languageFunctionsSettings.formatXml,
+      languageFunctionsSettings.searchReplaceBeforeSaveXliff,
+      "UTF8"
+    );
+  }
+
+  const saveTranslatedTextsResult: ISaveTranslatedTextsResult = {
+    fileName: path.basename(filePath),
+    savedCount,
+    propagatedCount,
+    targetLanguage: xliffDoc.targetLanguage,
   };
-
-  const result = `${translatedCount} ${pluralize(
-    "translation",
-    translatedCount
-  )} saved successfully.`;
 
   // Prepare telemetry data
   const telemetryData: ITelemetryData = {
     targetLanguage: xliffDoc.targetLanguage,
-    savedCount: translatedCount,
+    savedCount,
+    propagatedCount,
   };
 
   return {
-    data: result,
+    data: saveTranslatedTextsResult,
     telemetry: telemetryData,
   };
+}
+
+export interface IRefreshXlfResult {
+  fileName: string;
+  insertedTranslations: number;
+  removedTranslations: number;
+  updatedSources: number;
+  updatedNotes: number;
+  removedNotes: number;
+  updatedMaxWidths: number;
+  addedSuggestions: number;
+  untranslatedCount: number;
+  needsReviewCount: number;
 }
 
 /**
@@ -366,7 +405,7 @@ export async function refreshXlfFromGXlfCore(
   generatedXlfFilePath: string,
   targetXlfFilePath: string,
   settings: Settings
-): Promise<ICoreResult<string>> {
+): Promise<ICoreResult<IRefreshXlfResult>> {
   // Validation
   if (!generatedXlfFilePath) {
     throw new Error(
@@ -403,13 +442,24 @@ export async function refreshXlfFromGXlfCore(
     appManifest,
   });
 
-  const report = result.getReport();
+  const refreshXlfResult: IRefreshXlfResult = {
+    fileName: path.basename(targetXlfFilePath),
+    insertedTranslations: result.numberOfAddedTransUnitElements,
+    removedTranslations: result.numberOfRemovedTransUnits,
+    updatedSources: result.numberOfUpdatedSources,
+    updatedNotes: result.numberOfUpdatedNotes,
+    removedNotes: result.numberOfRemovedNotes,
+    updatedMaxWidths: result.numberOfUpdatedMaxWidths,
+    addedSuggestions: result.numberOfSuggestionsAdded,
+    untranslatedCount: result.totalNumberOfNeedsTranslation,
+    needsReviewCount: result.totalNumberOfNeedsReview,
+  };
 
   // Prepare telemetry data (empty for refresh operation)
   const telemetryData: ITelemetryData = {};
 
   return {
-    data: report,
+    data: refreshXlfResult,
     telemetry: telemetryData,
   };
 }

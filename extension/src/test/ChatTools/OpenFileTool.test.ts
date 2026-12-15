@@ -103,14 +103,16 @@ suite("OpenFileTool", function () {
       "Expected text part"
     );
     const content = (result.content[0] as vscode.LanguageModelTextPart).value;
-    assert.ok(
-      content.includes("Successfully opened and focused file") ||
-        content.includes("Focused on already open file"),
-      `Expected success message, got: ${content}`
+    const parsedResult = JSON.parse(content);
+    assert.strictEqual(
+      parsedResult.success,
+      true,
+      `Expected success result, got: ${content}`
     );
-    assert.ok(
-      content.includes(testFilePath),
-      `Expected file path in success message, got: ${content}`
+    assert.strictEqual(
+      parsedResult.filePath,
+      testFilePath,
+      `Expected file path in result, got: ${content}`
     );
   });
 
@@ -132,14 +134,21 @@ suite("OpenFileTool", function () {
       "Expected text part"
     );
     const content = (result.content[0] as vscode.LanguageModelTextPart).value;
-    assert.ok(
-      content.includes("Successfully opened and focused file") ||
-        content.includes("Focused on already open file"),
-      `Expected success message, got: ${content}`
+    const parsedResult = JSON.parse(content);
+    assert.strictEqual(
+      parsedResult.success,
+      true,
+      `Expected success result, got: ${content}`
     );
-    assert.ok(
-      content.includes("at line 5, column 10"),
-      `Expected position info in success message, got: ${content}`
+    assert.strictEqual(
+      parsedResult.line,
+      5,
+      `Expected line in result, got: ${content}`
+    );
+    assert.strictEqual(
+      parsedResult.column,
+      10,
+      `Expected column in result, got: ${content}`
     );
   });
 
