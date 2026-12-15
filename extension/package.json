@@ -1606,7 +1606,7 @@
     "node-powershell": "^3.3.1",
     "original-fs": "^1.1.0",
     "replace-in-file": "^6.3.2",
-    "semver": "^7.5.2",
+    "semver": "^7.8.6",
     "time-stamp": "^1.1.0",
     "txml": "^4.0.1",
     "uuid": "^14.0.0",
