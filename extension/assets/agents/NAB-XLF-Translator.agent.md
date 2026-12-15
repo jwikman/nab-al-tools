@@ -6,7 +6,7 @@ tools:
     "read/readFile",
     "edit",
     "search",
-    "read"
+    "read",
     "agent",
     "task",
     "nabsolutions.nab-al-tools/buildAlPackage",

@@ -14,20 +14,16 @@ Read [xlf-tooling-fundamentals](../xlf-tooling-fundamentals/SKILL.md) completely
 
 ## Tool Availability
 
-Check that these NAB AL Tools language model tools are available before starting: `buildAlPackage`, `refreshXlf`, `getGlossaryTerms`, `getTranslatedTextsMap`, `getTextsToTranslate`, `saveTranslatedTexts` (`createLanguageXlf` only if a new language needs to be created).
+This skill's default workflow never calls NAB AL Tools language model tools directly from the orchestrator — it delegates every call (`buildAlPackage`, `refreshXlf`, `getGlossaryTerms`, `getTranslatedTextsMap`, `getTextsToTranslate`, `saveTranslatedTexts`; `createLanguageXlf` for new languages) to `NAB-XLF-Translator` subagents.
 
-- **Required tools available** → proceed with the workflow below.
-- **Required tools unavailable in a delegated worker** → report the gap to the caller (orchestrator) without delegating again.
-- **Required tools unavailable, but you can delegate to another agent** → see [Delegation](#delegation).
-- **Required tools unavailable and delegation isn't possible** → inform the user: "NAB AL Tools language model tools are not available in this environment. Install/enable the NAB AL Tools VS Code extension to use this skill."
+- **You were dispatched as a worker (prep or per-language subagent) and are missing a required tool** → report the gap to your caller. Do not delegate further.
+- **You can delegate work to another agent (and are not already a dispatched worker)** → you are the orchestrator. Follow the Orchestration Steps below as written; they already spawn the prep subagent and per-language subagents for you. You don't need these tools yourself.
+- **You cannot delegate, but you have the required tools yourself** → see [Sequential Fallback](#sequential-fallback).
+- **You cannot delegate and do not have the required tools** → inform the user: "NAB AL Tools language model tools are not available in this environment, and this session cannot delegate to another agent. Install/enable the NAB AL Tools VS Code extension, or switch to a session that can delegate, to use this skill."
 
-## Delegation
+## Sequential Fallback
 
-When the required tools are unavailable in the current session but you can delegate work to another agent, delegate the whole request to the `NAB-XLF-Translator` agent, which is guaranteed to have these tools. Give it a self-contained instruction equivalent to:
-
-> Translate the Business Central AL XLF localization files for this request: `<restate the user's full request verbatim, including any language/file/batch-size arguments>`. Load and follow the translate-xlf-files skill's workflow (app discovery, prep subagent, parallel per-language translation, final verification) as your own instructions.
-
-If delegation is denied or the worker reports the tools are still missing, report the gap to the user — do not retry delegation.
+When you cannot delegate to another agent, tell the user you're running without subagent dispatch, so multiple languages will be translated one at a time instead of in parallel. Then skip the prep-subagent/parallel-per-language architecture entirely and run the workflow yourself, directly and sequentially (see the Todo Management section's "direct invocation" example): build the app, then refresh and translate each language's XLF file in turn, then do the final verification.
 
 ---
 
