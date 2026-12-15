@@ -218,8 +218,14 @@ export function saveTranslatedTextsCore(
   // double-counted when two submitted units share the same source text.
   const explicitlySubmittedIds = new Set(translations.map((t) => t.id));
 
+  // Track distinct propagated unit IDs (not a running counter): when
+  // NAB.SetExactMatchToState loops a propagated unit's state back to
+  // "needs-translation"/"new", that same unit can become an eligible
+  // propagation match again for a later translation in this batch. A Set
+  // ensures each physical unit is only ever counted once.
+  const propagatedIds = new Set<string>();
+
   let savedCount = 0;
-  let propagatedCount = 0;
   for (const translation of translations) {
     const tu = xliffDoc.transunit.find((tu) => tu.id === translation.id);
     if (tu) {
@@ -337,13 +343,15 @@ export function saveTranslatedTextsCore(
             }
           }
 
-          propagatedCount++;
+          propagatedIds.add(matchingTu.id);
         }
       }
     } else {
       throw new Error(`Translation unit with id ${translation.id} not found.`);
     }
   }
+
+  const propagatedCount = propagatedIds.size;
 
   // Skip writing the file when nothing was submitted - avoids an unnecessary
   // re-serialization (and potential reformatting) of an unmodified document.

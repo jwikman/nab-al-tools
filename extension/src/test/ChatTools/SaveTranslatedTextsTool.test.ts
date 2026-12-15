@@ -3,7 +3,7 @@ import * as path from "path";
 import * as fs from "graceful-fs";
 import * as assert from "assert";
 import { SaveTranslatedTextsTool } from "../../ChatTools/SaveTranslatedTextsTool";
-import { Xliff } from "../../Xliff/XLIFFDocument";
+import { Xliff, TargetState } from "../../Xliff/XLIFFDocument";
 import * as SettingsLoader from "../../Settings/SettingsLoader";
 import { LanguageFunctionsSettings } from "../../Settings/LanguageFunctionsSettings";
 import { xliffCache } from "../../Xliff/XLIFFCache";
@@ -1167,6 +1167,76 @@ suite("SaveTranslatedTextsTool", function () {
     const xlfDoc = Xliff.fromFileSync(tempXlfPath);
     assert.strictEqual(xlfDoc.transunit[0].target.textContent, "Kod");
     assert.strictEqual(xlfDoc.transunit[1].target.textContent, "Kod");
+  });
+
+  test("should count a repeatedly-propagated unit only once when SetExactMatchToState loops its state back to eligible", async function () {
+    const tempXlfPath = getTestXliff(`<?xml version="1.0" encoding="utf-8"?>
+<xliff version="1.2" xmlns="urn:oasis:names:tc:xliff:document:1.2" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="urn:oasis:names:tc:xliff:document:1.2 xliff-core-1.2-transitional.xsd">
+  <file datatype="xml" source-language="en-US" target-language="sv-SE" original="Al">
+    <body>
+      <group id="body">
+        <trans-unit id="ID1" translate="yes" xml:space="preserve">
+          <source>Code</source>
+          <target state="needs-translation"></target>
+        </trans-unit>
+        <trans-unit id="ID2" translate="yes" xml:space="preserve">
+          <source>Code</source>
+          <target state="needs-translation"></target>
+        </trans-unit>
+        <trans-unit id="ID3" translate="yes" xml:space="preserve">
+          <source>Code</source>
+          <target state="needs-translation"></target>
+        </trans-unit>
+      </group>
+    </body>
+  </file>
+</xliff>
+`);
+
+    const languageFunctionSettings = new LanguageFunctionsSettings(
+      SettingsLoader.getSettings()
+    );
+    languageFunctionSettings.useTargetStates = true;
+    // SetExactMatchToState="needs-translation" loops a propagated unit's state
+    // right back to a state that is itself eligible for propagation.
+    languageFunctionSettings.setExactMatchToState =
+      TargetState.needsTranslation;
+
+    const tool = new SaveTranslatedTextsTool();
+    tool.languageFunctionsSettings = languageFunctionSettings;
+    const token = new vscode.CancellationTokenSource().token;
+
+    // ID1 and ID2 are both explicitly submitted; ID3 is not submitted and is
+    // the only unit that should be counted as propagated - even though it
+    // remains "needs-translation"-eligible after ID1's propagation and so
+    // matches again when ID2 is processed.
+    const translations = [
+      { id: "ID1", targetText: "Kod1" },
+      { id: "ID2", targetText: "Kod2" },
+    ];
+
+    const options = {
+      input: {
+        filePath: tempXlfPath,
+        translations: translations,
+      },
+      toolInvocationToken: undefined,
+    };
+
+    const result = await tool.invoke(options, token);
+    const parsedResult = JSON.parse(
+      (result.content as { value: string }[])[0].value
+    );
+    assert.strictEqual(
+      parsedResult.savedCount,
+      2,
+      "Both explicitly submitted units should count as saved"
+    );
+    assert.strictEqual(
+      parsedResult.propagatedCount,
+      1,
+      "ID3 is the only additional unit affected and must only be counted once"
+    );
   });
 
   test("should return full result shape and skip writing the file when translations is empty", async function () {
